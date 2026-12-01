@@ -51,7 +51,7 @@ O `index.html` carrega `dist/assets/nome.HASH.js`, não `dist/nome.js`. O HASH s
 ## Testes
 
 ```sh
-node tests/tracks.cjs
+node tests/tracks.cjs   # rode de dentro desta pasta: os testes usam caminhos relativos
 node tests/neon115.cjs
 ```
 
