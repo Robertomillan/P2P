@@ -1,3 +1,5 @@
+> **Desatualizado (etapa antiga).** Para o estado real do Android, ver a seção 7 de `CONTINUIDADE-v116.md` e o `LEIA-ME.md`.
+
 # Oval 90: Android de teste
 
 Preparado em 19/09/2026 com Capacitor 8.5.2. O projeto nativo está em `android/` e incorpora os arquivos locais de `dist/`, sem depender do endereço público do jogo.

@@ -1,7 +1,7 @@
 {
   "name": "Push to Pass",
   "short_name": "Push to Pass",
-  "description": "Corrida retrô em ovais: 33 carros, 10 pistas, temporada, contra o relógio e replay.",
+  "description": "Corrida retrô de monopostos: até 33 carros, 13 pistas, temporada, contra o relógio e replay.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
