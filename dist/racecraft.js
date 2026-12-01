@@ -22,7 +22,7 @@ function playerAccel(){return carSetup.accel;}
 function p2pBoost(){return p2p.active>0?1:0;}
 function setupAero(){return carSetup.aero;}
 function updateSetupHelp(){
- const s=CarSetup.read($('setup-wing').value,$('setup-gear').value),track=TRACKS[$('track-choice').value]?$('track-choice').value:'indianapolis',[aw,ag]=CarSetup.advice[track];
+ const s=CarSetup.read($('setup-wing').value,$('setup-gear').value),track=TRACKS[$('track-choice').value]?$('track-choice').value:'indianapolis',[aw,ag]=CarSetup.advice[track]||CarSetup.advice.indianapolis;
  const sign=v=>(v>=0?'+':'')+v;
  $('wing-value').textContent=s.wing;
  $('setup-help').textContent=`Vel. máxima ≈ ${Math.round(MAX+s.top)} km/h · aderência em curva ${sign(Math.round((s.aero-1)*33))}% · aceleração ${sign(Math.round((s.accel-1)*100))}%. Sugestão para ${TRACKS[track].name}: asa ${aw}, relação ${CarSetup.gears[ag].label}.`;
