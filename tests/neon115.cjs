@@ -1,0 +1,6 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');const c={};vm.createContext(c);for(const f of ['tracks','neon-strip','engine3d'])vm.runInContext(fs.readFileSync('dist/'+f+'.js','utf8'),c);
+const result=vm.runInContext(`Oval3D.setTrack('neon');Oval3D.setAtmosphere('night',false);const mesh=Oval3D.buildTrack();({mesh,pit:OvalTracks.pit(),samples:Array.from({length:1020},(_,i)=>OvalTracks.trackPoint(i*5)),pitCurve:Array.from({length:60},(_,i)=>OvalTracks.curvature(80+i*10-OvalTracks.startLine()))})`,c);
+assert(result.mesh.data.every(Number.isFinite));assert.equal(result.mesh.neonLandmarks.length,3);assert(result.mesh.data.length/27<120000);assert(result.pitCurve.every(v=>Math.abs(v)<.00001));
+for(const r of result.mesh.materials)assert(r.begin>=0&&r.end<=result.mesh.data.length/9);
+for(const b of result.mesh.neonLandmarks){let min=Infinity;for(let i=b.begin*9;i<b.end*9;i+=27){const x=result.mesh.data[i],z=result.mesh.data[i+2];for(const p of result.samples)min=Math.min(min,Math.hypot(x-p[0],z-p[2]));}assert(min>22,b.name+' near road: '+min);console.log(b.name,'minimum sampled road clearance',min.toFixed(1),'m');}
+console.log('PASS Neon Strip: landmarks outside road, straight pit, finite meshes, material ranges, triangle budget');

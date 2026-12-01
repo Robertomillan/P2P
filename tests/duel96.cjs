@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const s=fs.readFileSync('dist/game.js','utf8');const c={assert,LENGTH:4000,Oval3D:{curvature:()=>.003}};vm.createContext(c);
+vm.runInContext(s.slice(s.indexOf('function trafficGap('),s.indexOf('// Slipstream'))+s.slice(s.indexOf('function duelRoom('),s.indexOf('function planTraffic(')),c);
+vm.runInContext(`
+const car={d:100,x:0,speed:230},self={car,d:100,x:0,speed:230};
+const player={car:null,d:75,x:.1,speed:260};
+assert.equal(duelDefense(car,self,[self,player],.1,()=>true),.48);
+assert.equal(duelDefense(car,self,[self,player],.1,()=>true),null,'one defense per encounter');
+for(let i=0;i<31;i++)duelDefense(car,self,[self],.1,()=>true);
+assert.equal(car.defenseUsed,false);
+player.d=98;player.x=.3;
+assert.equal(duelDefense(car,self,[self,player],.1,()=>true),null,'no defense when alongside');
+assert(Math.abs(duelRoom(self,[self,player],.5).target-.05)<1e-8,'leave space on right');
+player.x=-.3;assert(Math.abs(duelRoom(self,[self,player],-.5).target+.05)<1e-8,'leave space on left');
+player.d=75;assert.equal(duelDefense(car,self,[self,player],.1,()=>false),null,'occupied corridor');
+Oval3D.curvature=()=>-.003;assert.equal(duelDefense(car,self,[self,player],.1,()=>true),-.48,'right hand corner');
+const ai={car:{id:5},d:102,x:.3,speed:230};
+assert.equal(duelRoom(self,[self,ai],.5).target,duelRoom(self,[self,{...ai,car:null}],.5).target,'player and AI same space');
+self.d=3998;ai.d=2;assert(duelRoom(self,[self,ai],.5).overlap,'lap seam');
+assert.equal(duelRoom(self,[self],.6).target,.6,'free road');
+`,c);console.log('PASS one defense, both corner directions, occupied lanes, overlap spacing, player/AI parity and lap seam');

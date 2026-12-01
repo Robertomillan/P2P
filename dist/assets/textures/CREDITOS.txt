@@ -1,0 +1,6 @@
+detalhe-superficies.png — gerada por ../indy-retro-racing-apk/make_detail_texture.py a partir de:
+  R: "Asphalt Track"      https://polyhaven.com/a/asphalt_track
+  G: "Leafy Grass"        https://polyhaven.com/a/leafy_grass
+  B: "Concrete Wall 003"  https://polyhaven.com/a/concrete_wall_003
+Poly Haven, licença CC0 (domínio público). Crédito não obrigatório; registrado por boa prática.
+Originais (1k, difusas) em ../indy-retro-racing-apk/texturas_cc0/.
