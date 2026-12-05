@@ -99,6 +99,9 @@ const Oval3D=(()=>{
   neon:{inner:14.7,width:1.5,peak:.078,stripe:2,curvature:.0032,paint:['#e6dfcf','#b23d37']},
   indianapolis:{inner:14.45,width:.9,peak:.029,stripe:4,curvature:.0028,paint:['#c6ad66','#82827b']}
  };
+ // Demais ovais: mesmo perfil raso de Indianapolis; limiar menor para Talladega (curvatura max .0029).
+ for(const id of ['daytona','milwaukee','pocono','talladega','bristol','phoenix','darlington','gateway','michigan'])
+  TRACK_KERBS[id]={...TRACK_KERBS.indianapolis,curvature:.0025};
  function kerbSide(raw,pit){
   const k=curvature(raw-startLine()),side=Math.sign(k);
   if(Math.abs(k)<TRACK_KERBS[trackId].curvature||
@@ -159,6 +162,8 @@ const Oval3D=(()=>{
   }
   const standBand=(d,dd,l1,l2,h,col)=>band(d,dd,l1,l2,h,col,0,standPoint);
   const kerbs=TRACK_KERBS[trackId];
+  // Espacamento dos postes e placas de frenagem proprios de Neon e Indianapolis.
+  const dressed=trackId==='neon'||trackId==='indianapolis';
   // Rendered geometry and suspension sampling use the same cross-section.
   const kerb=(d,dd,inner,outer,c,peak=.058)=>{
    const begin=m.data.length/9,mid=inner+(outer-inner)*.32,profile=[[inner,kerbHeight(0,peak)],[mid,peak],[outer,kerbHeight(1,peak)]];
@@ -285,7 +290,7 @@ const Oval3D=(()=>{
    if(d%96===0&&!(d>pit.paveStart-30&&d<pit.paveEnd+30)){const a=trackPoint(d,-48);m.box(a[0],0,a[2],.12,9,.12,'#dfe2da');const b=trackPoint(d+6,-48);m.quad([a[0],9,a[2]],[b[0],8.8,b[2]],[b[0],7.5,b[2]],[a[0],7.6,a[2]],crowd[Math.floor(d/96)%6]);}
   }
   // Attach joints and reflector plates to the wall's actual polygon, including tight curves.
-  for(let d=8,i=0;d<TOTAL-8;d+=kerbs?16:24,i++){
+  for(let d=8,i=0;d<TOTAL-8;d+=dressed?16:24,i++){
    const side=OvalTracks.boundary(d)-.034,next=OvalTracks.boundary(d+8)-.034;
    const a=trackPoint(d,side),b=trackPoint(d+8,next);
    const corner=(t,h)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+h,a[2]+(b[2]-a[2])*t];
@@ -555,16 +560,16 @@ const Oval3D=(()=>{
   for(let d=60,i=0;d<TOTAL-40;d+=150,i++)wallBoard(sponsors[i%sponsors.length][0],d,sponsors[i%sponsors.length][1]);
   // 3-2-1 braking boards before every turn entry.
   {
-   let wasTurn=kerbs?Math.abs(curvature(-4-startLine()))>.002:true,lastEntry=-Infinity;
+   let wasTurn=dressed?Math.abs(curvature(-4-startLine()))>.002:true,lastEntry=-Infinity;
    for(let d=0;d<TOTAL;d+=4){
     const turn=Math.abs(curvature(d-startLine()))>.002;
     if(turn&&!wasTurn&&d-lastEntry>300){
      lastEntry=d;
-     const boards=road||kerbs?[['150',150],['100',100],['50',50]]:[['3',150],['2',100],['1',50]];
+     const boards=road||dressed?[['150',150],['100',100],['50',50]]:[['3',150],['2',100],['1',50]];
      for(const [label,offset] of boards){
       const at=d-offset;
       const side=urban?OvalTracks.boundary(at)+2:road?17:20.6;
-      if(kerbs){
+      if(dressed){
        // The sign face extends toward the barrier, ahead of its post.
        const width=label.length*.98;
        alignedBox(at,side,trackPoint(at,side)[1],.11,2.7,.11,'#646974');
