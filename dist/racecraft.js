@@ -144,6 +144,8 @@ function towerStep(){
  const order=liveOrder(),lead=order[0];
  towerCache.rows=order.map(r=>{let gap='';if(r===lead)gap='LÍDER';else if(r.out)gap='ABAND.';else if(r.pit)gap='BOX';else if(r.finish!=null&&lead.finish!=null)gap='+'+(r.finish-lead.finish).toFixed(1);else{const g=gapTo(r,lead);gap=!g?'—':g.laps?'+'+g.laps+'V':'+'+g.seconds.toFixed(1);}return {label:r.label,short:r.short,color:r.color,player:!!r.player,gap};});
  towerCache.playerIndex=order.findIndex(r=>r.player);towerCache.at=elapsed;
+ const live=order.filter(r=>!r.out),i=live.findIndex(r=>r.player),near=(r,ahead)=>{const g=r&&ahead&&gapTo(r,ahead);return !g?'':g.laps?g.laps+' v':g.seconds.toFixed(1)+' s';};
+ towerCache.ahead=near(live[i],live[i-1]);towerCache.behind=i<0?'':near(live[i+1],live[i]);
 }
 
 /* ---------- Per-step hook ---------- */

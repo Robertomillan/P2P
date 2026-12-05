@@ -49,7 +49,11 @@ function responsiveHUD(){
  const mapW=small?86:112,mapX=w-pad-mapW/2-8;
  hudPanel(pad-5,t-3,small?176:224,58);
  hudText(sessionType==='race'?livePosition()+' / '+GRID_SIZE:sessionType==='qualifying'?'CLASSIFICAÇÃO':'CONTRA O RELÓGIO',pad,t+19,sessionType==='race'?24:12);
- hudText('Volta '+Math.min(lap,lapLimit())+' / '+lapLimit(),pad,t+43,14,'#b7c8d9');
+ const lastLap=sessionType==='race'&&lap>=lapLimit();
+ hudText(lastLap?'ÚLTIMA VOLTA':'Volta '+Math.min(lap,lapLimit())+' / '+lapLimit(),pad,t+43,14,lastLap?'#fff':'#b7c8d9');
+ if(sessionType==='race'){const right=pad+(small?156:204);
+  if(towerCache.ahead)hudText('▲ '+towerCache.ahead,right,t+19,13,'#ffc17b','right');
+  if(towerCache.behind)hudText('▼ '+towerCache.behind,right,t+43,13,'#8ce5bc','right');}
  drawArcadeMap(mapX,t+26,mapW,32);
  const flag=raceFlag();
  if(flag?.name){ctx.fillStyle=flag.color;ctx.fillRect(pad+(small?164:212),t+3,4,43);}
