@@ -46,6 +46,12 @@ function pollPad(){
  // Left stick also moves through menus, with a latch so one flick is one step.
  if(state!=='running'&&state!=='countdown'){const v=gp.axes[1]||0,h=gp.axes[0]||0;if(Math.abs(v)<.4&&Math.abs(h)<.4)stickLatch=0;else if(!stickLatch){stickLatch=1;if(Math.abs(v)>=Math.abs(h))padPress(v>0?13:12);else padPress(h>0?15:14);}}
 }
+function haptic(damage){
+ if(!$('vibrate-on').checked)return;
+ const ms=Math.round(Math.min(250,40+damage*20)),force=Math.min(1,.3+damage/10);
+ navigator.vibrate?.(ms);
+ for(const p of navigator.getGamepads?.()||[])if(p&&p.connected){p.vibrationActuator?.playEffect('dual-rumble',{duration:ms,strongMagnitude:force,weakMagnitude:force}).catch(()=>{});break;}
+}
 function updatePadStatus(){const el=$('pad-status');if(el)el.textContent=pad.active?`Controle conectado: ${pad.id.replace(/\(.*?\)/g,'').trim().slice(0,48)||'controle'}.`:'Nenhum controle em uso. Conecte um controle Bluetooth ou USB e aperte qualquer botão.';}
 window.addEventListener('gamepadconnected',()=>{pad.lastUse=performance.now();pollPad();updatePadStatus();});
 window.addEventListener('gamepaddisconnected',()=>{pad.active=false;updatePadStatus();});
@@ -86,10 +92,12 @@ function controlsHUD(w,h,t,b){
 $('steer-mode').onchange=async()=>{await setSteerMode($('steer-mode').value);saveControls();};
 $('tilt-range').oninput=()=>{tilt.range=+$('tilt-range').value;$('tilt-range-value').textContent=tilt.range+'°';};
 $('tilt-range').onchange=()=>{$('tilt-range').oninput();saveControls();};
+$('vibrate-on').onchange=()=>{if(typeof Pilot!=='undefined')Pilot.settings({vibrate:$('vibrate-on').checked});};
 $('tilt-invert').onchange=()=>{tilt.invert=$('tilt-invert').checked;saveControls();};
 $('tilt-center').onclick=()=>{calibrateTilt();notify('DIREÇÃO CENTRALIZADA');};
 {const s=typeof Pilot!=='undefined'?Pilot.data.settings:{};
  if(Number.isFinite(s.tiltRange)){tilt.range=clampValue(s.tiltRange,10,40);$('tilt-range').value=tilt.range;}
+ if(typeof s.vibrate==='boolean')$('vibrate-on').checked=s.vibrate;
  if(typeof s.tiltInvert==='boolean'){tilt.invert=s.tiltInvert;$('tilt-invert').checked=tilt.invert;}
  $('tilt-range').oninput();
  // iOS only grants the sensor from a tap, so a saved "tilt" choice is re-armed on the first touch.

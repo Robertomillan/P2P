@@ -706,6 +706,7 @@ function frame(ts){
  requestAnimationFrame(frame);
  const diagnosticActive=state==='running'&&!document.hidden,diagnosticStart=typeof Diagnostics!=='undefined'&&Diagnostics.enabled?performance.now():0,diagnosticDropped=pacing.droppedSeconds;
  const beforeHealth=health,alpha=advanceClock(ts);updateFeedback();
+ if(state==='running'&&beforeHealth>health&&typeof haptic==='function')haptic(beforeHealth-health);
  if(audio){try{if(!muted&&state==='running'&&beforeHealth>health)audio.impact(beforeHealth-health);audio.traffic(cars,distance,x*14,speed,playerMotion.yaw,LENGTH,state==='running'&&!muted);audio.surface(distance,x*14,speed,state==='running'&&!muted&&!pitPhase);audio.update(speed,state==='replay'?1:inputThrottle(),state==='running'||state==='countdown'||state==='replay',muted,pitPhase,raceFeedback.sound,p2pBoost(),manualRpm());}catch(error){try{audio.master.gain.value=0;audio.trafficBus.gain.value=0;}catch{}audio=null;muted=true;$('sound').textContent='ATIVAR SOM';}}
  if(state==='replay'){replayFrame(ts);return;}
  try{drawInterpolated(alpha,render);}catch(error){graphicsUnavailable(error);}
