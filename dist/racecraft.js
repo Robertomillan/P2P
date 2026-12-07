@@ -159,7 +159,7 @@ function racecraftStep(dt){
  if(elapsed-towerCache.at>=.3||towerCache.at<0)towerStep();
  experienceStep(dt);
 }
-function racecraftExtras(){const running=state==='running'&&!pitPhase;return {tireDirt:tireDirtVisual(playerAxles()),rubberActive:state==='running',playerInPit:!!pitPhase,motionStrength:CAMERA_MOTION[cameraMotionSetting],motionEnabled:running,wingBoost:p2p.active>0&&!pitPhase,...(typeof pitWorkFlags==='function'?pitWorkFlags():{repair:pitPhase==='service'&&pitTimer>PIT_SECONDS}),fov:fx.fov,shake:running?fx.shake:0,pace:pace.active?{d:pace.d,x:pace.x,lights:!pace.leaving}:null,quality:gfxQuality(),emit:emitters(),bursts:fxBursts.splice(0),playerLivery:playerLivery(),ghost:ghostPose(),brakeGlow:chassis.brakeHeat||0,view:typeof menuCamera==='function'?menuCamera():null,blur:running?Math.min(1.2,(p2p.active>0?1:0)+Math.max(0,(speed-300)/40)*.25):0};}
+function racecraftExtras(){const running=state==='running'&&!pitPhase;return {tireDirt:tireDirtVisual(playerAxles()),rubberActive:state==='running',playerInPit:!!pitPhase,motionStrength:CAMERA_MOTION[cameraMotionSetting],motionEnabled:running,wingBoost:p2p.active>0&&!pitPhase,...(typeof pitWorkFlags==='function'?pitWorkFlags():{repair:pitPhase==='service'&&pitTimer>PIT_SECONDS}),fov:fx.fov,shake:running?fx.shake:0,reverse:!!playerMotion.reversed,pace:pace.active?{d:pace.d,x:pace.x,lights:!pace.leaving}:null,quality:gfxQuality(),emit:emitters(),bursts:fxBursts.splice(0),playerLivery:playerLivery(),ghost:ghostPose(),brakeGlow:chassis.brakeHeat||0,view:typeof menuCamera==='function'?menuCamera():null,blur:running?Math.min(1.2,(p2p.active>0?1:0)+Math.max(0,(speed-300)/40)*.25):0};}
 
 /* ---------- HUD ---------- */
 function drawSpeedLines(w,h){

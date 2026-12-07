@@ -30,8 +30,13 @@ if($('handling-mode'))$('handling-mode').onchange=()=>{const value=$('handling-m
 // Impact response: angular momentum and lateral impulse decay with grip.
 // Contact rotation keeps angular momentum until the tyres regain grip.
 function setSpin(motion,direction,severity){const assist=motion===playerMotion?handlingProfile():HANDLING.raw;severity*=assist.impact;const strong=severity>=8;motion.omega=Math.max(-8,Math.min(8,(motion.omega||0)+direction*severity/(strong?6.5:15)));motion.time=1;motion.spinFree=Math.max(motion.spinFree||0,strong?Math.min(1.65,.35+severity*.035)*assist.free:0);motion.slip=(motion.slip||0)+direction*Math.min(.65,severity/150);}
-function recoveryTraction(motion){return Math.max(0,Math.min(1,1-Math.abs(motion.yaw||0)/.9-Math.abs(motion.omega||0)*.12-Math.abs(motion.slip||0)*.3));}
-function recoveryDrag(motion){return Math.min(65,Math.abs(Math.sin(motion.yaw||0))*28+Math.abs(motion.omega||0)*4+Math.abs(motion.slip||0)*10);}
+function recoveryTraction(motion){return Math.max(0,Math.min(1,1-Math.abs(headingError(motion))/.9-Math.abs(motion.omega||0)*.12-Math.abs(motion.slip||0)*.3));}
+function recoveryDrag(motion){return Math.min(65,Math.abs(Math.sin(headingError(motion)))*28+Math.abs(motion.omega||0)*4+Math.abs(motion.slip||0)*10);}
+// So o jogador pode ficar virado: angulo em relacao ao sentido (normal ou contramao) mais proximo.
+function headingError(motion){const y=motion.yaw||0;return motion===playerMotion&&Math.abs(y)>Math.PI/2?y-Math.sign(y)*Math.PI:y;}
+function playerWay(){return playerMotion.reversed?-1:1;}
+// Entra no pit quem pediu ou quem dirige para fora da linha interna na janela de entrada.
+function wantsPit(){return !playerMotion.reversed&&(pitRequested||sessionType==='race'&&x<=-1.02);}
 function advanceSpin(motion,dt,correction=0,braking=false,throttle=0){
  if(!motion.time)return;
  let yaw=motion.yaw||0,omega=motion.omega||0;const free=(motion.spinFree||0)>0;
@@ -40,10 +45,10 @@ function advanceSpin(motion,dt,correction=0,braking=false,throttle=0){
  const lift=1-Math.max(0,Math.min(1,throttle));
  const grip=(free?(braking?.95:.45):(braking?3.8:2.7))*assist.damping*(.85+.15*lift);
  // Countersteer can catch an early slide; it cannot instantly cancel a large spin.
- omega+=((free?0:-yaw*3.8)+correction*(free?2.8:1.1)*( .8+.2*lift))*dt;
+ omega+=((free?0:-headingError(motion)*3.8)+correction*(free?2.8:1.1)*( .8+.2*lift))*dt;
  omega*=Math.exp(-grip*dt);yaw+=omega*dt;
  motion.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));motion.omega=omega;motion.slip*=Math.exp(-grip*dt);
- if(!motion.spinFree&&Math.abs(motion.yaw)<.025&&Math.abs(omega)<.06&&Math.abs(motion.slip)<.015){motion.time=0;motion.yaw=0;motion.omega=0;motion.slip=0;}
+ if(!motion.spinFree&&Math.abs(headingError(motion))<.025&&Math.abs(omega)<.06&&Math.abs(motion.slip)<.015){motion.reversed=motion===playerMotion&&Math.abs(motion.yaw)>Math.PI/2;motion.time=0;motion.yaw=motion.reversed?Math.PI:0;motion.omega=0;motion.slip=0;}
 }
 // Shared player/AI response: speed, lever arm and rear-axle contact set the yaw impulse.
 function contactSpin(motion,impact,arm,velocity,rearAxle=false){
@@ -248,7 +253,7 @@ function aiPitStep(c,dt){const pos=trackPosition(c.d);
 }
 function tireResponse(v,k,bank,braking,offroad,level,condition=100,wake=0,aero=1,share=1){const ms=v/3.6,demand=ms*ms*Math.abs(k),support=9.81*Math.sin(bank);const capacity=(17+ms*ms*.001*aero)*(level==='easy'?1.2:(level==='hard'||level==='superhard')?.92:1)*(.68+.32*Math.max(0,Math.min(100,condition))/100)*(offroad?.42:1)*(braking?.78:1)*share*(1-.14*Math.max(0,Math.min(1,wake)));const load=Math.max(0,demand-support)/capacity;return {load,grip:Math.max(.28,Math.min(1,1/Math.max(1,load))),excess:Math.max(0,demand-support-capacity),capacity};}
 // Grip is shared with braking, scaled by tyre temperature and fuel load, and falls away once the tyre slides.
-function tireStep(dt,brakeAmt,gasAmt){const k=Oval3D.curvature(distance),bank=Oval3D.bank(distance),tire=tireResponse(speed,k,bank,false,Math.abs(x)>1,difficulty,playerAxles().front.condition,playerAero.wake,setupAero()/playerMass(),gripShare(brakeAmt,gasAmt));const structural=damageGrip(playerDamage)*weatherGrip()*tireTempGrip();tire.load/=structural;tire.grip*=structural;tire.excess+=Math.max(0,speed*speed/12.96*Math.abs(k)*(1-structural));slideFalloff(tire,structural);gripLoad=tire.load;const shift=chassisStep(dt,tire,k,brakeAmt);const steering=steer*(.42+speed/230)*tire.grip*(1+.12*shift);const outward=-Math.sign(k)*(Math.abs(curve(distance))*Math.pow(speed/MAX,2)*LEVELS[difficulty].drift*.35+tire.excess*.045);const target=steering+outward-Math.sign(k)*chassis.rearSlide*.18;const response=(Math.abs(x)>1?2:7)*tire.grip*(1-playerDamage.rear*.25)*(1+.25*shift);lateralVelocity+=(target-lateralVelocity)*(1-Math.exp(-response*dt));x+=lateralVelocity*dt;speed=Math.max(0,speed-tire.excess*.12*dt);}
+function tireStep(dt,brakeAmt,gasAmt){const k=Oval3D.curvature(distance),bank=Oval3D.bank(distance),tire=tireResponse(speed,k,bank,false,Math.abs(x)>1,difficulty,playerAxles().front.condition,playerAero.wake,setupAero()/playerMass(),gripShare(brakeAmt,gasAmt));const structural=damageGrip(playerDamage)*weatherGrip()*tireTempGrip();tire.load/=structural;tire.grip*=structural;tire.excess+=Math.max(0,speed*speed/12.96*Math.abs(k)*(1-structural));slideFalloff(tire,structural);gripLoad=tire.load;const shift=chassisStep(dt,tire,k,brakeAmt);const steering=steer*playerWay()*(.42+speed/230)*tire.grip*(1+.12*shift);const outward=-Math.sign(k)*(Math.abs(curve(distance))*Math.pow(speed/MAX,2)*LEVELS[difficulty].drift*.35+tire.excess*.045);const target=steering+outward-Math.sign(k)*chassis.rearSlide*.18;const response=(Math.abs(x)>1?2:7)*tire.grip*(1-playerDamage.rear*.25)*(1+.25*shift);lateralVelocity+=(target-lateralVelocity)*(1-Math.exp(-response*dt));x+=lateralVelocity*dt;speed=Math.max(0,speed-tire.excess*.12*dt);}
 // Corner speed from the same tyre model the player drives (grip plus banking, minus downforce margin), scaled per difficulty.
 function cornerSpeed(k,bank,tires=100){k=Math.abs(k);const den=k-.001;if(den<=1e-5)return Infinity;const skill={easy:.93,medium:1,hard:1.05,superhard:1.1}[difficulty]||1,grip=17*(.85+.15*tires/100)*weatherGrip();return Math.sqrt((grip+9.81*Math.sin(bank))/den)*3.6*skill;}
 // Braking envelope follows the complete closed circuit, including the lap seam.
@@ -298,7 +303,7 @@ function updateSetup(){const descriptions={easy:'Adversários mais lentos, dire�
 $('difficulty').onchange=updateSetup;
 $('start-mode').onchange=()=>{$('mode-help').textContent={rolling:`Largada a ${ROLL_SPEED} km/h em ${GRID_SIZE}º, com todos em movimento.`,qualifying:'Uma volta lançada, sozinho. Seu tempo define a posição na corrida.',timetrial:'Sozinho na pista contra o fantasma da sua melhor volta. Combustível liberado.',surprise:`Largada em movimento, em uma posição sorteada de 1º a ${GRID_SIZE}º.`}[$('start-mode').value];};
 for(let i=0;i<18;i++){const bar=document.createElement('i');if(i>13)bar.className='hot';$('bars').appendChild(bar)}
-function reset(){if(typeof Oval3D!=='undefined'&&Oval3D.resetRoadRubber)Oval3D.resetRoadRubber();if(typeof playerService!=='undefined')playerService=null;bodyDebris=[];playerDamage=freshDamage();playerServiceTotal=PIT_SECONDS;playerAero.draft=0;playerAero.wake=0;raceControl={yellowUntil:0,debrisUntil:0,greenUntil:4,reason:'',order:[],gap:'',gapUntil:0};timing=new Map();fuel=100;fuelWarning=0;emptyFuelTime=0;playerReleaseTime=0;$('podium').hidden=true;tireCondition=100;tireWarning=false;lateralVelocity=0;gripLoad=0;distance=0;x=0;speed=0;health=100;elapsed=0;lapStart=0;best=Infinity;lap=1;lastLap=Infinity;steer=0;flash=0;collisionCooldown=0;wallCooldown=0;Object.assign(playerMotion,{time:0,yaw:0,slip:0,omega:0,spinFree:0});pitRequested=false;pitPhase="";pitTimer=0;$("pit").textContent="PIT STOP";cars=Array.from({length:GRID_SIZE-1},(_,i)=>({id:i,name:RIVALS[i].name,num:RIVALS[i].number,livery:{number:RIVALS[i].number,accent:RIVALS[i].accent,helmet:RIVALS[i].helmet,base:RIVALS[i].base,sponsor:Math.floor(i/2)%8},p2p:p2pBudget(totalLaps),boostUntil:0,bodyDamage:freshDamage(),fuel:100,pitStops:0,tires:100,pitThreshold:28+(i%7)*2,finishTime:null,pitSlot:pitLayout().first+i*pitLayout().spacing,pitPhase:'',d:45+i*34,x:((i%3)-1)*.53,v:LEVELS[difficulty].ai+(i*17%LEVELS[difficulty].spread),aggression:.25+(i*7%11)*.065,phase:i*1.73,color:RIVALS[i].base,speed:ROLL_SPEED,baseX:((i%3)-1)*.53,motion:{time:0,duration:0,yaw:0,slip:0,turn:1}}));if(typeof resetRacecraft==='function')resetRacecraft();}
+function reset(){if(typeof Oval3D!=='undefined'&&Oval3D.resetRoadRubber)Oval3D.resetRoadRubber();if(typeof playerService!=='undefined')playerService=null;bodyDebris=[];playerDamage=freshDamage();playerServiceTotal=PIT_SECONDS;playerAero.draft=0;playerAero.wake=0;raceControl={yellowUntil:0,debrisUntil:0,greenUntil:4,reason:'',order:[],gap:'',gapUntil:0};timing=new Map();fuel=100;fuelWarning=0;emptyFuelTime=0;playerReleaseTime=0;$('podium').hidden=true;tireCondition=100;tireWarning=false;lateralVelocity=0;gripLoad=0;distance=0;x=0;speed=0;health=100;elapsed=0;lapStart=0;best=Infinity;lap=1;lastLap=Infinity;steer=0;flash=0;collisionCooldown=0;wallCooldown=0;Object.assign(playerMotion,{reversed:false,time:0,yaw:0,slip:0,omega:0,spinFree:0});pitRequested=false;pitPhase="";pitTimer=0;$("pit").textContent="PIT STOP";cars=Array.from({length:GRID_SIZE-1},(_,i)=>({id:i,name:RIVALS[i].name,num:RIVALS[i].number,livery:{number:RIVALS[i].number,accent:RIVALS[i].accent,helmet:RIVALS[i].helmet,base:RIVALS[i].base,sponsor:Math.floor(i/2)%8},p2p:p2pBudget(totalLaps),boostUntil:0,bodyDamage:freshDamage(),fuel:100,pitStops:0,tires:100,pitThreshold:28+(i%7)*2,finishTime:null,pitSlot:pitLayout().first+i*pitLayout().spacing,pitPhase:'',d:45+i*34,x:((i%3)-1)*.53,v:LEVELS[difficulty].ai+(i*17%LEVELS[difficulty].spread),aggression:.25+(i*7%11)*.065,phase:i*1.73,color:RIVALS[i].base,speed:ROLL_SPEED,baseX:((i%3)-1)*.53,motion:{time:0,duration:0,yaw:0,slip:0,turn:1}}));if(typeof resetRacecraft==='function')resetRacecraft();}
 function curve(s){if(selectedTrack!=='indianapolis')return Math.max(-1.3,Math.min(1.3,Oval3D.curvature(s)*286.48));const p=trackPosition(s);return p>=700&&p<1600||p>=2300?-1:0;}
 function toggleCamera(){const modes=['chase','close','cockpit','sky'];camera=modes[(modes.indexOf(camera)+1)%modes.length];$('camera').textContent='CÂMERA: '+({chase:'ATRÁS',close:'ATRÁS · PERTO',cockpit:'COCKPIT',sky:'AÉREA'}[camera]);}
 $('camera').onclick=toggleCamera;
@@ -521,7 +526,7 @@ function duelAttackStep(c,self,traffic,leader,gap,dt,enabled){
 function planTraffic(dt){
  const traffic=cars.filter(c=>(!c.pitPhase||c.pitPhase==='entry'&&c.x>-1.25)&&!c.retired).map(c=>({car:c,d:c.d,x:c.x,speed:c.speed,target:c.trafficTarget??c.x,motion:c.motion}));
  for(const c of cars)if(c.retired&&!c.removed)traffic.push({car:null,d:c.d,x:c.x,speed:0,target:c.x,motion:{}});
- if(!pitPhase||pitPhase==='entry'&&x>-1.25)traffic.push({car:null,d:distance,x,speed,target:x,motion:playerMotion});
+ if(!pitPhase||pitPhase==='entry'&&x>-1.25)traffic.push({car:null,d:distance,x,speed:speed*playerWay(),target:x,motion:playerMotion});
  const clearPath=(self,target)=>traffic.every(other=>{if(other===self)return true;const low=Math.min(self.x,target)-.24,high=Math.max(self.x,target)+.24;const crosses=Math.max(other.x,other.target)>=low&&Math.min(other.x,other.target)<=high;if(!crosses)return true;const gap=trafficGap(self.d,other.d),future=gap+(other.speed-self.speed)/3.6*1.3;return Math.min(gap,future)>11||Math.max(gap,future)<-10;});
  for(const self of traffic){const c=self.car;if(!c||c.pitPhase)continue;if(aiNeedsPit(c))c.pitPlanned=true;const style=rivalStyle(c),plan=aiRacePlan(c);c.racePlan=plan;if(!plan.attack)c.boostUntil=Math.min(c.boostUntil||0,elapsed);c.trafficTimer=Math.max(0,(c.trafficTimer||0)-dt);c.laneHold=Math.max(0,(c.laneHold||0)-dt);c.defendCooldown=Math.max(0,(c.defendCooldown||0)-dt);
  const activeAero=!neutralized()&&!c.pitPlanned&&!c.motion.time;const aero=smoothAero(c.aero??=( {draft:0,wake:0}),activeAero?aeroSample(c.d,c.x,c.speed,traffic,self):{draft:0,wake:0},dt);
@@ -602,9 +607,9 @@ function updateStep(dt){
  if(state!=='running')return;
  const previousDistance=distance,previousSpeed=speed;elapsed+=dt;bodyDebris=bodyDebris.filter(p=>elapsed-p.born<6);controlStep(dt);const caution=neutralized(),redFlag=caution&&raceFlag().red;if(caution)syncNeutralOrder();wallCooldown=Math.max(0,wallCooldown-dt);collisionCooldown=Math.max(0,collisionCooldown-dt);flash=Math.max(0,flash-dt);if(noticeTime>0){noticeTime-=dt;if(noticeTime<=0)$('notice').textContent='';}
  const settings=LEVELS[difficulty],gasAmt=fuel>0?inputThrottle():0,gas=gasAmt>.02,brakeAmt=inputBrake(),brake=brakeAmt>.05,dir=inputSteer();
- const aeroActive=!pitPhase&&!playerMotion.time&&!caution;smoothAero(playerAero,aeroActive?aeroSample(distance,x,speed,cars):{draft:0,wake:0},dt);const playerDraft=aeroActive?playerAero.draft:0;
+ const aeroActive=!pitPhase&&!playerMotion.time&&!playerMotion.reversed&&!caution;smoothAero(playerAero,aeroActive?aeroSample(distance,x,speed,cars):{draft:0,wake:0},dt);const playerDraft=aeroActive?playerAero.draft:0;
  const pos=trackPosition(distance);
- if(pitRequested&&!pitPhase&&!playerMotion.time&&pitAccessOpen(distance)&&pitAdmission(distance)){pitEntrySpeedCheck();setPitLimiter(true);pitPhase='entry';pitEntry=distance-pos;pitX=x;pitApproachStart=pos;pitRequested=false;$('pit').textContent='NOS BOXES';}
+ if(wantsPit()&&!pitPhase&&!playerMotion.time&&pitAccessOpen(distance)&&pitAdmission(distance)){pitEntrySpeedCheck();setPitLimiter(true);pitPhase='entry';pitEntry=distance-pos;pitX=x;pitApproachStart=pos;pitRequested=false;$('pit').textContent='NOS BOXES';}
  if(pitPhase){
   lateralVelocity=0;gripLoad=0;
   const before=pitPhase,actor={d:distance,x,speed,pitPhase,pitBase:pitEntry,pitX,pitApproachStart,pitSlot:pitLayout().player,pitTimer,fuel,tires:tireCondition,axles:playerAxles(),releaseTime:playerReleaseTime,bodyDamage:playerDamage,serviceTotal:playerServiceTotal,health,service:typeof playerService!=='undefined'?playerService:null};
@@ -615,20 +620,25 @@ function updateStep(dt){
   if(pitPhase!=='manualExit')steer*=.85;
   if(pitPhase)$('notice').textContent=pitPhase==='service'?pitNoticePrefix()+pitStage(pitTimer)+' · '+pitTimer.toFixed(1)+' s':pitPhase==='releaseWait'?'AGUARDANDO PASSAGEM LIVRE':actor.waiting?'TRÁFEGO NOS BOXES · AGUARDE':pitPhase==='manualExit'?'LIMITE '+PIT_LIMIT+' · DIREÇÃO LIVRE':'PIT LANE · PILOTO AUTOMÁTICO';
  }else{
-  if(playerMotion.time){advanceSpin(playerMotion,dt,dir,brake,gasAmt);const traction=recoveryTraction(playerMotion);speed=Math.max(0,speed+(gasAmt*55*(1-speed/420)*traction-(1-gasAmt)*16-brakeAmt*140-recoveryDrag(playerMotion))*dt);lateralVelocity+=(Math.sin(playerMotion.yaw)*speed/3.6/14*.24+playerMotion.slip+dir*.16-lateralVelocity)*(1-Math.exp(-(brake?3.8:2.2)*dt));x+=lateralVelocity*dt;}else speed+=(gasAmt*(55*playerAccel()*rearDriveFactor()*gearTraction()*mixPower()*(1-speed/420)+p2pBoost()*20)/playerMass()+(gas?playerDraft*5:0)-(1-gasAmt)*16-brakeAmt*140*weatherBrake()*brakeMassFactor())*dt;const top=playerTopSpeed();if(speed>top+12*playerDraft)speed=Math.max(top+12*playerDraft,speed-18*dt);speed=Math.max(0,Math.min(top+12,speed));steer+=(dir-steer)*Math.min(1,dt*9);
-  speed=Math.max(0,speed+(OvalTracks.slopeAcceleration(distance)-speed*damageDrag(playerDamage)*.25)*dt);if(!playerMotion.time)tireStep(dt,brakeAmt,gasAmt);
+  // Cavalo de pau: quase parado, acelerador e volante todo para um lado.
+  if(speed<25&&gasAmt>.6&&Math.abs(dir)>.9){playerMotion.time=1;playerMotion.omega=dir*3;playerMotion.slip=0;speed=Math.min(speed,20);}
+  if(playerMotion.time){const faced=playerWay();advanceSpin(playerMotion,dt,dir,brake,gasAmt);
+   // shortcut: o embalo se perde ao assentar no outro sentido; simular re se fizer falta.
+   if(faced!==playerWay())speed=Math.min(speed,10);const traction=recoveryTraction(playerMotion);speed=Math.max(0,speed+(gasAmt*55*(1-speed/420)*traction-(1-gasAmt)*16-brakeAmt*140-recoveryDrag(playerMotion))*dt);lateralVelocity+=(Math.sin(playerMotion.yaw)*speed/3.6/14*.24+playerMotion.slip+dir*playerWay()*.16-lateralVelocity)*(1-Math.exp(-(brake?3.8:2.2)*dt));x+=lateralVelocity*dt;}else speed+=(gasAmt*(55*playerAccel()*rearDriveFactor()*gearTraction()*mixPower()*(1-speed/420)+p2pBoost()*20)/playerMass()+(gas?playerDraft*5:0)-(1-gasAmt)*16-brakeAmt*140*weatherBrake()*brakeMassFactor())*dt;const top=playerTopSpeed();if(speed>top+12*playerDraft)speed=Math.max(top+12*playerDraft,speed-18*dt);speed=Math.max(0,Math.min(top+12,speed));steer+=(dir-steer)*Math.min(1,dt*9);
+  speed=Math.max(0,speed+(OvalTracks.slopeAcceleration(distance)*playerWay()-speed*damageDrag(playerDamage)*.25)*dt);if(!playerMotion.time)tireStep(dt,brakeAmt,gasAmt);
   if(Math.abs(x)>1){x-=Math.sign(x)*.34*dt;speed=Math.max(0,speed-25*dt);if(speed>70&&noticeTime<=0)notify('FORA DA PISTA');}
   const wallLimit=x<0&&pitDividerActive(distance)?pitRoadLimit():(OvalTracks.boundary(pos)-1.34)/14;
   if(Math.abs(x)>wallLimit){const side=Math.sign(x),normal=Math.max(0,side*lateralVelocity);x=side*(wallLimit-.001);lateralVelocity=-side*Math.min(.3,normal*.2);playerMotion.slip=-side*Math.min(.45,normal*.25);steer=Math.min(0,steer*side)*side;speed=Math.max(0,speed-(12+normal*30)*dt);if(speed>60&&Math.random()<dt*22)racecraftSpark(distance,side*(wallLimit+.095),side,2,speed);if(wallCooldown===0&&normal>.15){const impact=normal*14;racecraftSpark(distance,side*(wallLimit+.095),side,impact,speed);hitBody(playerDamage,impactPart(false,0,side,playerMotion.yaw),impact);health-=Math.min(12,impact*.22)*settings.damage;speed=Math.max(0,speed-impact*.45);if(impact>18)setSpin(playerMotion,-side,impact);wallCooldown=.35;flash=.12;notify(impact>18?'IMPACTO NO MURO':'RASPÃO NO MURO');}}
-  if(typeof limitPlayerSpeed==='function')speed=limitPlayerSpeed(speed,previousSpeed,dt);if(caution)speed=redFlag?0:cautionBrake(speed,previousSpeed,cautionTarget(),dt);distance+=speed/3.6*dt*(playerMotion.time?.35+.65*Math.abs(Math.cos(playerMotion.yaw)):1);
+  if(typeof limitPlayerSpeed==='function')speed=limitPlayerSpeed(speed,previousSpeed,dt);if(caution)speed=redFlag?0:cautionBrake(speed,previousSpeed,cautionTarget(),dt);distance+=playerWay()*speed/3.6*dt*(playerMotion.time?.35+.65*Math.abs(Math.cos(playerMotion.yaw)):1);
  }
  stepTireDirt(playerAxles(),dt,speed,distance,x,playerMotion.yaw,!!pitPhase);
  if(!pitPhase){stepAxleTires(playerAxles(),dt,speed,gripLoad,brakeAmt,gasAmt,playerMotion.yaw+chassis.rearSlide);tireCondition=axleAverage(playerAxles(),'condition');if(tireCondition<35&&!tireWarning){tireWarning=true;notify('PNEUS GASTOS · AGENDE O BOX');}}
- if(!pitPhase){fuel=consumeFuel(fuel,Math.max(0,distance-previousDistance)*mixBurn(),.15+.85*gasAmt);
+ if(!pitPhase){fuel=consumeFuel(fuel,Math.abs(distance-previousDistance)*mixBurn(),.15+.85*gasAmt);
   const reserve=fuelLaps(fuel),warning=reserve<.65?2:reserve<1.3?1:0;
   if(warning>fuelWarning){fuelWarning=warning;notify(warning===2?'COMBUSTÍVEL CRÍTICO · ENTRE NO BOX':'RESERVA · AGENDE O BOX');}
   if(fuel===0){emptyFuelTime+=dt;if(speed<1||emptyFuelTime>25){finish(true,'Sem combustível. Agende o box ao receber o aviso de reserva.');return;}}
  }
+ if(playerMotion.reversed&&!pitPhase&&speed>5&&noticeTime<=0)notify('CONTRAMÃO');
  planTraffic(dt);
  for(const c of cars){
   c.stepBefore=c.d;if(c.retired){if(!c.removed&&!pitPhase&&Math.abs(x-c.x)<.2&&Math.abs(trafficGap(distance,c.d))<4.8){distance=c.d-Math.round((c.d-distance)/LENGTH)*LENGTH-4.8;speed=0;}continue;}if(redFlag){c.speed=0;continue;}const beforeD=c.d;if(aiPitStep(c,dt)){continue;}
@@ -645,7 +655,7 @@ function updateStep(dt){
   const diff=((c.d-distance+LENGTH/2)%LENGTH+LENGTH)%LENGTH-LENGTH/2,lateral=x-c.x;
   if(!pitPhase&&Math.abs(diff)<4.7&&Math.abs(lateral)<.19){
    const side=Math.sign(lateral)||1,front=Math.sign(diff)||1;
-   const rel=(speed-c.speed)*front;
+   const rel=(speed*playerWay()-c.speed)*front;
    const playerVX=lateralVelocity;
    const aiVX=c.motion.time?(c.motion.slip+Math.sin(c.motion.yaw)*c.speed/3.6/14*.24):(c.lateralV||0);
    const lateralClosing=Math.max(0,-side*(playerVX-aiVX))*14;
@@ -654,13 +664,13 @@ function updateStep(dt){
    if(endContact){const push=(4.7-Math.abs(diff)+.01)/2;distance-=front*push;c.d+=front*push;}
    else{const push=(.19-Math.abs(lateral)+.001)/2;x+=side*push;c.x-=side*push;}
    if(!c.contactCooldown){
-    const impact=endContact?Math.max(0,rel)/3.6:Math.max(lateralClosing,Math.abs(speed-c.speed)/3.6*.18);
+    const impact=endContact?Math.max(0,rel)/3.6:Math.max(lateralClosing,Math.abs(speed*playerWay()-c.speed)/3.6*.18);
     if(impact>.2){
      hitBody(playerDamage,impactPart(endContact,front,-side,playerMotion.yaw),impact);racecraftSpark(distance+front*2.3,(x+c.x)/2,0,impact*1.5,speed);hitBody(c.bodyDamage??=freshDamage(),impactPart(endContact,-front,side,c.motion.yaw),impact);
      const arm=endContact?-front*lateral/.19:side*diff/4.7;
      const torque=impact*arm;
      const playerActor={speed,motion:playerMotion,lateralV:lateralVelocity};
-     resolveCarContact(playerActor,c,impact,arm,front,side,endContact,diff<0,diff>0);speed=playerActor.speed;lateralVelocity=playerActor.lateralV;
+     resolveCarContact(playerActor,c,impact,arm,front,side,endContact,diff<0,diff>0);speed=playerActor.speed;lateralVelocity=playerActor.lateralV;if(playerMotion.reversed&&endContact)speed*=.3;
      health-=Math.min(24,impact*.65)*settings.damage;flash=.15;c.lastContactUntil=elapsed+3;raceControl.playerContactUntil=elapsed+3;if(impact>28){c.disabled=true;raceControl.debrisUntil=elapsed+12;}
      notify(Math.abs(torque)>9?'DESEQUILÍBRIO · ALIVIE E CORRIJA':endContact?'CONTATO TRASEIRO':'CONTATO LATERAL');
     }

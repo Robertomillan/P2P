@@ -1173,9 +1173,10 @@ const Oval3D=(()=>{
   }
   function render(d,lane,velocity,steering,camera,cars,paint='#ff8b08',yaw=0,clock=0,pit=-1,damage=null,debris=[],extras={}){const body=suspension.update(d,velocity,steering,clock,pit>=0,lane*14,yaw);const trackKey=trackId+'|'+atmoName+'|'+rain;if(builtTrack!==trackKey){freeMesh(track);track=upload(buildTrack());builtTrack=trackKey;lodStates.clear();clearFx();if(roadRubber){for(let r=0;r<roadRubber.rows;r++)roadRubber.dirty.add(r);rubberUploadClock=-Infinity;}}const aspect=canvas.width/canvas.height;
    const player=point(d,lane*14),{back,height}=drivingCamera(camera);
-   const close=camera==='close'&&pit<0&&!extras.view?closeCameraFrame(d,lane*14,velocity,extras.fov||0):null;
-   const eye=close?.eye||[player[0]-player[3]*back,player[1]+height-back*(player[6]||0),player[2]-player[4]*back];
-   const target=close?null:point(d+(camera==='sky'?23:34),lane*14*.6);
+   const way=extras.reverse&&pit<0?-1:1;
+   const close=camera==='close'&&way>0&&pit<0&&!extras.view?closeCameraFrame(d,lane*14,velocity,extras.fov||0):null;
+   const eye=close?.eye||[player[0]-player[3]*back*way,player[1]+height-back*way*(player[6]||0),player[2]-player[4]*back*way];
+   const target=close?null:point(d+(camera==='sky'?23:34)*way,lane*14*.6);
    const aim=close?.aim||[target[0],target[1]+(camera==='sky'?0:1.15),target[2]];
    const motionStrength=extras.motionStrength??0;
    const shake=pit<0&&camera!=='sky'&&!extras.view?(extras.shake||0)*motionStrength*.35:0;
