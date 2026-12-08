@@ -18,6 +18,6 @@ for(let raw=0;raw<3800;raw+=2){
  }
  const b=body.update(d,180,0,raw/100);assert(Math.abs(b.pitch)<.036);assert(Math.abs(b.heave)<.05,'Hill must not become suspension displacement');
 }
-for(const id of Object.keys(OvalTracks.definitions).filter(id=>id!=='portazur')){Oval3D.setTrack(id);for(let d=0;d<1000;d+=100){assert.equal(OvalTracks.elevation(d),0);assert(Math.abs(OvalTracks.slopeAcceleration(d))===0);}}
+for(const id of Object.keys(OvalTracks.definitions).filter(id=>!OvalTracks.definitions[id].hill)){Oval3D.setTrack(id);for(let d=0;d<1000;d+=100){assert.equal(OvalTracks.elevation(d),0);assert(Math.abs(OvalTracks.slopeAcceleration(d))===0);}}
 console.log('PASS: hill height/grade/seam, flat pits and harbour, uphill/downhill force, pavement normals, vehicle orientation and tyre contact, suspension and unchanged other tracks');
 `,c);

@@ -140,7 +140,7 @@ const Oval3D=(()=>{
   return ranges;
  }
  function buildTrack(){
-  const urban=!!OvalTracks.definitions[trackId].urban,road=OvalTracks.definitions[trackId].kind==='road',pit=OvalTracks.pit(trackId),arch=OvalTracks.architecture(trackId);
+  const urban=!!OvalTracks.definitions[trackId].urban,road=OvalTracks.definitions[trackId].kind==='road',pit=OvalTracks.pit(trackId),arch=OvalTracks.architecture(trackId),tight=!!OvalTracks.definitions[trackId].half;
   const groundMaterial=urban?1.25:(trackId==='phoenix'?1.7:1.6);
   const scenery=OvalTracks.scenery(trackId),night=atmoName==='night',poleSpacing=TOTAL/Math.ceil(TOTAL/80);
   const refined=true,coastal=trackId==='daytona',sun=atmosphere().light;let m=new Mesh();const base=m,fine=new Mesh(),structureShadows=new Mesh(),crowd=['#e2d64c','#d33c2a','#eeeee2','#2155b8','#226649','#ee912c'];
@@ -240,10 +240,10 @@ const Oval3D=(()=>{
    const data=new Float32Array(m.data.slice(begin*9));
    (m.pavement??=[]).push({begin,d,dd,base:data,data:new Float32Array(data)});
   }
-  for(let d=0;d<TOTAL;d+=8){const dd=Math.min(TOTAL,d+8);if(refined)pavement(d,dd);else band(d,dd,-18,18,.005,arch.surface||'#697075',1);if(!urban){band(d,dd,-14.2,-14,.03,road?'#e8e8db':'#ecda46',.12);band(d,dd,14,14.2,.03,'#e8e8db',.12);}
+  for(let d=0;d<TOTAL;d+=8){const dd=Math.min(TOTAL,d+8);if(refined)pavement(d,dd);else band(d,dd,-18,18,.005,arch.surface||'#697075',1);if(!urban){const line=tight?OvalTracks.boundary(d)-.6:14;band(d,dd,-line-.2,-line,.03,road?'#e8e8db':'#ecda46',.12);band(d,dd,line,line+.2,.03,'#e8e8db',.12);}
    if(!road&&d%32<16){band(d,dd,-4.7,-4.58,.02,'#b5b6af',.12);band(d,dd,4.58,4.7,.02,'#b5b6af',.12);}
    // Repairs and accumulated rubber follow the track, rather than the screen.
-   m=fine;if(d%OvalTracks.surfaceProfile().spacing===0){const edge=OvalTracks.surfaceWidth(d)-.2;band(d,Math.min(TOTAL,d+.12),-edge,edge,.019,'#43494b');}for(const l of (urban?[-5,1,5]:[-9,1,10]))band(d,dd,l,l+.055,.018,'#53595d');m=base;
+   m=fine;if(d%OvalTracks.surfaceProfile().spacing===0){const edge=OvalTracks.surfaceWidth(d)-.2;band(d,Math.min(TOTAL,d+.12),-edge,edge,.019,'#43494b');}for(const l of (urban||tight?[-5,1,5]:[-9,1,10]))band(d,dd,l,l+.055,.018,'#53595d');m=base;
    const turn=Math.abs(curvature(d-startLine()))>.001;
    if(kerbs){
     const side=kerbSide(d,pit);
@@ -259,7 +259,8 @@ const Oval3D=(()=>{
      // Asphalt runoff and a gravel margin, beneath visible red/white kerbs.
      if(edge>18.1){const a=trackPoint(d,side*18),b=trackPoint(dd,side*18),c=trackPoint(dd,side*(nextEdge-.4)),e=trackPoint(d,side*(edge-.4));const gravelBegin=m.data.length/9;m.quad([a[0],.008,a[2]],[b[0],.008,b[2]],[c[0],.008,c[2]],[e[0],.008,e[2]],'#afa78c');(m.materials??=[]).push({begin:gravelBegin,end:m.data.length/9,type:1.4});band(d,dd,side*15.5,side*18,.012,'#5a6862',1);}
      
-     if(turn)for(let sd=d;sd<dd;sd+=2)kerb(sd,Math.min(sd+2,dd),side*14.3,side*15.5,Math.floor(sd/2)%2?'#dddcd2':'#b64339');
+     const from=tight?OvalTracks.boundary(d)-1.7:14.3;
+     if(turn)for(let sd=d;sd<dd;sd+=2)kerb(sd,Math.min(sd+2,dd),side*from,side*(from+1.2),Math.floor(sd/2)%2?'#dddcd2':'#b64339');
     }
    }
    if(turn&&!refined){const arc=Math.sin(d*.009)*.45;for(const l of [-6,-3,0]){band(d,dd,l+arc,l+arc+.7,.02,'#50575a',1);band(d,dd,l+arc+.7,l+arc+1,.019,'#5d6468',1);}}
@@ -317,7 +318,7 @@ const Oval3D=(()=>{
      for(let i=0;i<stripes;i++){
       const s=((d-stripes*50+i*1.25)%TOTAL+TOTAL)%TOTAL;
       if(outside<0&&s>=pit.paveStart-10&&s<=pit.paveEnd+10)continue;
-      const edge=urban?OvalTracks.surfaceWidth(s)-1.05:13.7;
+      const edge=urban||tight?OvalTracks.surfaceWidth(s)-1.05:13.7;
       band(s,Math.min(s+.46,TOTAL),outside*(edge-1.25),outside*edge,.034,'#f0e9d3',.12);
      }
     }
@@ -568,21 +569,21 @@ const Oval3D=(()=>{
      const boards=road||dressed?[['150',150],['100',100],['50',50]]:[['3',150],['2',100],['1',50]];
      for(const [label,offset] of boards){
       const at=d-offset;
-      const side=urban?OvalTracks.boundary(at)+2:road?17:20.6;
+      const side=urban||tight?OvalTracks.boundary(at)+2:road?17:20.6;
       if(dressed){
        // The sign face extends toward the barrier, ahead of its post.
        const width=label.length*.98;
        alignedBox(at,side,trackPoint(at,side)[1],.11,2.7,.11,'#646974');
        sign(label,at-.13,side,1.82,width,'#23283c');
       }else{
-       sign(label,at,side,(urban?0:trackPoint(at,20.6)[1])+1.5,road?2.3:1.2,'#1b2530');
+       sign(label,at,side,(urban||arch.hilly?0:trackPoint(at,20.6)[1])+1.5,road?2.3:1.2,'#1b2530');
       }
      }
     }
     wasTurn=turn;
    }
   }
-  if(road&&!urban){
+  if(road&&!urban&&!arch.hilly){
    // Local vegetation and marshal shelters add scale without per-frame objects.
    const clearScenery=(d,l)=>{const a=trackPoint(d,l);for(let sd=0;sd<TOTAL;sd+=24){const b=trackPoint(sd);if(Math.hypot(a[0]-b[0],a[2]-b[2])<43)return false;}return true;};
    function tree(d,l,h){if(!clearScenery(d,l))return;const p=trackPoint(d,l);m.box(p[0],0,p[2],.65,h*.65,.65,'#695b46');for(let tier=0;tier<3;tier++){const y=h*(.3+tier*.2),r=h*(.32-tier*.055);for(let i=0;i<7;i++){const a=i/7*Math.PI*2,b=(i+1)/7*Math.PI*2;m.tri([p[0]+Math.cos(a)*r,y,p[2]+Math.sin(a)*r],[p[0],y+h*.42,p[2]],[p[0]+Math.cos(b)*r,y,p[2]+Math.sin(b)*r],['#365f3c','#426b43','#4b7448'][(i+tier)%3]);}}}
@@ -658,6 +659,7 @@ const Oval3D=(()=>{
      else if(L.type==='peaks')h=L.h[0]+(L.h[1]-L.h[0])*n*(.55*Math.abs(Math.sin(a*9+ph[0]))**.7+.45*Math.abs(Math.sin(a*23+ph[1]))**2);
      else if(L.type==='trees')h=L.h[0]+(L.h[1]-L.h[0])*(.5*n+.5*rnd());
      else{const t=((i/N-L.sector[0])%1+1)%1;h=t<L.sector[1]-L.sector[0]?(i%2&&hs[i-1]>0?hs[i-1]:L.h[0]+(L.h[1]-L.h[0])*rnd()**1.5):-1;}
+     if(L.sector&&L.type!=='city'&&((i/N-L.sector[0])%1+1)%1>=L.sector[1]-L.sector[0])h=-1;
      hs.push(h);}
     const P=(ang,y)=>[bounds.cx+Math.cos(ang)*R,y,bounds.cz+Math.sin(ang)*R];
     const layerBegin=bd.data.length/9;
@@ -673,7 +675,7 @@ const Oval3D=(()=>{
   function sceneryClear(d,l,r=6){const p=trackPoint(d,l);return routeSamples.every(q=>Math.hypot(p[0]-q[0],p[2]-q[2])>Math.max(urban?18:road?42:25,r+19));}
   // Resurfaced panels have broken edges rather than an identical repeated stripe.
   for(let d=96,i=0;d<TOTAL;d+=184,i++){
-   const edge=urban?Math.min(OvalTracks.boundary(d),OvalTracks.boundary(d+18))-1:13;
+   const edge=urban||tight?Math.min(OvalTracks.boundary(d),OvalTracks.boundary(d+18))-1:13;
    const l=Math.max(-edge+2,Math.min(edge-3,[-8,3,-2,8][i%4]));
    const tone=tint(arch.surface||'#697075',i%3===0?.93:1.035);
    for(let j=0;j<3;j++)band(d+j*5,d+(j+1)*5,l+(j%2)*.18,l+2.2+(j%2)*.12,.028,tone,1.1);
@@ -696,7 +698,7 @@ const Oval3D=(()=>{
   }
   // Open spectator areas: seaside canopies, desert pavilions or forest-edge picnic areas.
   for(let d=780,i=0;d<TOTAL-100;d+=256,i++){
-   if(urban||OvalTracks.hasStand(d,trackId))continue;
+   if(urban||arch.hilly||OvalTracks.hasStand(d,trackId))continue;
    const l=Math.max(road?58:35,OvalTracks.boundary(d)+10);
    if(!sceneryClear(d,l,9))continue;
    const desert=trackId==='phoenix',coast=trackId==='daytona',roof=desert?'#c39065':coast?'#e8e6d4':arch.roof;
@@ -728,9 +730,9 @@ const Oval3D=(()=>{
    const p=trackPoint(d),boundary=(d>pit.paveStart-15&&d<pit.paveEnd+20)?39:OvalTracks.boundary(d);
    sceneryRoute.push([p[0],p[2],boundary]);
   }
-  function foliage(p,h,seed){
+  function foliage(p,h,seed,ground=0){
    const x=p[0],z=p[2],type=scenery.plant,colors=scenery.foliage;
-   const phase=(seed*2.399963)%6.283185,y=-.10;
+   const phase=(seed*2.399963)%6.283185,y=ground-.10;
    function crown(low,high,r,sides,shift){
     const top=[x+Math.cos(phase)*shift,y+h*high,z+Math.sin(phase)*shift];
     const lower=[x,y+h*(low-.18),z];
@@ -766,7 +768,8 @@ const Oval3D=(()=>{
     crown(.61,.98,r,8,r*.23);crown(.72,1.06,r*.69,7,-r*.20);
    }
   }
-  for(let d=urban?800:164,i=0;d<TOTAL-55;d+=scenery.spacing,i++){
+  if(trackId==='serramar')buildSerraMar({m,trackPoint,alignedBox,band,sign,foliage,TOTAL});
+  else for(let d=urban?800:164,i=0;d<TOTAL-55;d+=scenery.spacing,i++){
    if((trackId==='neon'&&d<1770)||(trackId==='portazur'&&d>1770&&d<2890))continue;
    const hasStand=OvalTracks.hasStand(d,trackId);
    const standBack=22+arch.rows*arch.depth+(arch.tier?.add||0);
@@ -812,7 +815,7 @@ const Oval3D=(()=>{
    if(seg<760||seg>=TOTAL-50||Math.abs(curvature(seg-startLine()))<=.004)return 0;
    t=(Math.abs(x)-(OvalTracks.boundary(seg)-1.3))/.9;
   }else{
-   t=(Math.abs(x)-14.3)/1.2;
+   t=(Math.abs(x)-(track.half?OvalTracks.boundary(seg)-1.7:14.3))/1.2;
    if(t<0||t>1||Math.abs(curvature(seg-startLine()))<=.001)return 0;
    const pit=OvalTracks.pit(trackId);
    if(x<0&&seg>=pit.paveStart&&seg<pit.paveEnd)return 0;
@@ -1153,7 +1156,7 @@ const Oval3D=(()=>{
   function wingPose(id,active,clock){const old=wingStates.get(id);const dt=old&&clock>=old.clock?Math.min(.1,clock-old.clock):0;const value=old&&clock>=old.clock?old.value+(Number(active)-old.value)*(1-Math.exp(-dt*9)):0;wingStates.set(id,{value,clock});return value;}
   let roadRubber=null,rubberTrack='',seenRubberEpoch=-1,rubberUploadClock=-Infinity;
   function updateRoadRubber(d,lane,velocity,cars,clock,pit,extras){
-   if(!roadRubber||rubberTrack!==trackId){roadRubber=createRoadRubber(TOTAL,sd=>OvalTracks.definitions[trackId].urban?OvalTracks.boundary(sd):18);rubberTrack=trackId;seenRubberEpoch=rubberEpoch;rubberUploadClock=-Infinity;}
+   if(!roadRubber||rubberTrack!==trackId){roadRubber=createRoadRubber(TOTAL,sd=>OvalTracks.definitions[trackId].urban||OvalTracks.definitions[trackId].half?OvalTracks.boundary(sd):18);rubberTrack=trackId;seenRubberEpoch=rubberEpoch;rubberUploadClock=-Infinity;}
    if(seenRubberEpoch!==rubberEpoch){roadRubber.reset();seenRubberEpoch=rubberEpoch;rubberUploadClock=-Infinity;}
    if(extras.rubberActive&&!extras.view){
     roadRubber.visit('player',d+startLine(),lane*14,velocity,pit<0&&!extras.playerInPit);

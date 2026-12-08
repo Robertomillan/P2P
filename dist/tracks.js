@@ -5,8 +5,13 @@ const OvalTracks=(()=>{
 const definitions={
  neon:{name:'NEON STRIP',label:'Neon Strip · Las Vegas',length:5100,start:240,banked:false,time:'night',kind:'road',urban:true,grid:20,rollSpeed:110,help:'Las Vegas · circuito fictício de 5,1 km e 12 curvas. Strip com Bellagio, Paris e Venetian estilizados. Box antes da Strip; freie nas curvas de 90 graus.',
  path:{corners:[[700,-700],[700,1700],[150,1700],[150,1400],[-350,1400],[-350,1000],[-650,1000],[-650,200],[-350,200],[-350,-250],[150,-250],[150,-700]],radii:[65,75,55,65,55,65,80,65,65,65,70,65],banks:[0,0,0,0,0,0,0,0,0,0,0,0],straightBank:0,transition:30}},
- portazur:{name:'PORT AZUR',label:'Port Azur',length:3800,start:220,banked:false,time:'day',kind:'road',urban:true,grid:12,rollSpeed:100,help:'Urbano inspirado em Mônaco · interpretação original de 3,8 km, sem reprodução exata · 12 carros, subida de 36 m, descida, hairpin, túnel e porto. Freie antes das curvas fechadas.',
+ portazur:{name:'PORT AZUR',label:'Port Azur',hill:[[760,0],[1280,36],[1920,0]],length:3800,start:220,banked:false,time:'day',kind:'road',urban:true,grid:12,rollSpeed:100,help:'Urbano inspirado em Mônaco · interpretação original de 3,8 km, sem reprodução exata · 12 carros, subida de 36 m, descida, hairpin, túnel e porto. Freie antes das curvas fechadas.',
  path:{corners:[[650,-400],[650,900],[130,1000],[-80,700],[-240,800],[-340,810],[-110,500],[-420,200],[-420,-180],[-60,-180],[10,-290],[190,-180]],radii:[80,65,60,40,24,22,45,80,65,35,28,40],banks:[0,0,0,0,0,0,0,0,0,0,0,0],straightBank:0,transition:30}},
+ // Bonus: beach straight, switchbacks, lookout, tunnel, viaduct, chicane and a narrow village. Distances are raw metres.
+ serramar:{name:'SERRA DO MAR',label:'Serra do Mar · BÔNUS',length:5200,start:200,banked:false,time:'day',kind:'road',rollSpeed:120,help:'Pista bônus de 5,2 km, estreita e técnica: cotovelos na serra, mirante, túnel, viaduto, chicane e vila de pedra. Freie cedo; o muro está perto.',
+  hill:[[960,0],[1650,26],[1900,22],[2700,60],[2950,60],[3500,26],[3620,30],[3800,30],[4250,0]],
+  half:11,narrows:[[3200,3330,9],[3640,3780,9],[4240,4460,10],[4580,4950,9]],tunnel:[3200,3330],bridge:[3640,3780],village:[4580,4950],
+  path:{corners:[[500,-500],[500,800],[250,980],[0,1130],[0,680],[-170,680],[-170,1110],[-440,1170],[-540,900],[-820,840],[-830,380],[-570,230],[-620,-80],[-850,-220],[-780,-560],[-520,-600],[-455,-520],[-350,-520],[-270,-640],[-40,-650]],radii:[90,50,70,50,42,42,45,70,55,80,110,55,60,45,90,32,32,32,45,80],banks:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],straightBank:0,transition:40}},
  valeverde:{name:'VALE VERDE',label:'Vale Verde Circuit',length:4200,start:200,banked:false,time:'day',kind:'road',rollSpeed:130,help:'Circuito misto original · 4,2 km · curvas para os dois lados, frenagens fortes e áreas de escape. Use o freio mesmo com aceleração automática.',
   path:{corners:[[500,-300],[500,900],[0,1050],[-180,650],[80,430],[-400,200],[-550,-300]],radii:[130,100,90,70,65,110,130],banks:[0,0,0,0,0,0,0],straightBank:0,transition:40}},
  indianapolis:{name:'CROSSROADS',label:'Crossroads Speedway',length:3200,start:350,straight:700,radius:1800/(Math.PI*2),banked:false,time:'day',help:'Oval plano de 3,2 km, retas longas e curvas sem inclinação · o traçado original do jogo.'},
@@ -32,6 +37,9 @@ const definitions={
 // Stylized architecture and scenery.
 const DEFAULT_WALL=[[16,'#303e47'],[80,'#e2e1d7']];
 const architectures={
+ serramar:{rows:5,rise:1.2,depth:2.5,base:1.8,sections:[[100,330]],seats:['#e0a23c','#e8e4d4','#2a8f9a'],wall:'#e7ddc6',roof:'#c2643f',glass:'#2d5866',garageHeight:4.2,garageStep:34,garageLength:30,towerHeight:16,roofed:true,hilly:true,
+  ground:'#5c8a46',groundStripe:'#5c8a46',gantry:'#146c7a',garageRoof:'pitched',startLine:'checker',surface:'#656b6e',wallColors:[[32,'#e8e4d8'],[32,'#2a8f9a']],
+  backdrop:[{type:'ridge',r:420,sector:[.2,.8],h:[50,120],color:'#3f6b4a'},{type:'peaks',r:1100,sector:[.18,.82],h:[160,380],color:'#5d7590'}]},
  neon:{rows:6,rise:1.2,depth:2.4,base:2,sections:[[100,580],[2100,2400]],seats:['#a25192','#d9caaf'],wall:'#bcb9c7',roof:'#27344d',glass:'#354b69',garageHeight:5,garageStep:34,garageLength:30,towerHeight:22,roofed:true,ground:'#49434c',groundStripe:'#49434c',gantry:'#713d89',garageRoof:'flat',startLine:'checker',surface:'#62616b',wallColors:[[40,'#d5ccdb'],[24,'#553974']],backdrop:[{type:'peaks',r:1200,h:[100,220],color:'#322e49'}]},
  portazur:{rows:5,rise:1.2,depth:2.4,base:1.8,sections:[[60,620]],seats:['#dddcce','#527c89'],wall:'#e1d9c9',roof:'#b26f53',glass:'#426473',garageHeight:4.2,garageStep:34,garageLength:30,towerHeight:18,roofed:false,ground:'#a39c8e',groundStripe:'#a39c8e',gantry:'#205d72',garageRoof:'flat',startLine:'checker',surface:'#747775',wallColors:[[40,'#ebe6d9'],[24,'#b34438']],backdrop:[{type:'ridge',r:700,h:[160,300],color:'#7c8e83'},{type:'city',r:350,sector:[.35,.9],h:[25,60],color:'#c3b6a2'}]},
  valeverde:{rows:6,rise:1.3,depth:2.7,base:2,sections:[[80,640]],seats:['#247b60','#e5e2d4'],wall:'#c6ceca',roof:'#286153',glass:'#264e57',garageHeight:4.4,garageStep:34,garageLength:30,towerHeight:18,roofed:true,ground:'#427747',groundStripe:'#497f4d',gantry:'#205c4b',garageRoof:'pitched',startLine:'checker',surface:'#636b6c',wallColors:[[32,'#286153'],[64,'#e3e5dd']],backdrop:[{type:'trees',r:230,h:[16,28],color:'#294e36'},{type:'ridge',r:900,h:[90,180],color:'#54745e'}]},
@@ -68,6 +76,7 @@ const architectures={
 };
 // Palette and vegetation are for scenery only; metres, boundaries and banking live above.
 const sceneryProfiles={
+ serramar:{plant:'pine',height:13,spacing:90,foliage:['#2f6140','#4f8148'],verge:'#c9b682',dust:.045},
  neon:{plant:'palm',height:11,spacing:96,foliage:['#3a6758','#57826b'],verge:'#887b79',dust:.024},
  portazur:{plant:'cypress',height:13,spacing:92,foliage:['#365746','#5a7553'],verge:'#beb29a',dust:.031},
  valeverde:{plant:'oak',height:13,spacing:83,foliage:['#285c39','#54844b'],verge:'#63804a',dust:.045},
@@ -132,6 +141,7 @@ function pathPoint(d){d=((d%TOTAL)+TOTAL)%TOTAL;let lo=0,hi=pathPts.length-1;whi
  function trackBank(d){if(pathPts.length)return pathPoint(d)[5];if(trackId==='milwaukee'){const p=((d%TOTAL)+TOTAL)%TOTAL,turn=(p>=S&&p<S+Math.PI*R)||(p>=2*S+Math.PI*R);const edge=Math.min(Math.abs(p-S),Math.abs(p-S-Math.PI*R),Math.abs(p-2*S-Math.PI*R),p,TOTAL-p);const t=Math.min(1,edge/24);return (2.5+(turn?6.75:0)*t*t*(3-2*t))*Math.PI/180;}if(trackId!=='daytona')return 0;const u=rawDistance(((d%TOTAL)+TOTAL)%TOTAL),end=S+Math.PI*R;const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};const rawTotal=2*S+2*Math.PI*R;const weight=center=>{const delta=((u-center+rawTotal/2)%rawTotal+rawTotal)%rawTotal-rawTotal/2;return 1-smooth((Math.abs(delta)-Math.PI*R/2+70)/140);};const turn=Math.max(weight(S+Math.PI*R/2),weight(2*S+1.5*Math.PI*R));return (8+23*turn)*Math.PI/180;}
  // Authored surface profiles, not laser-surveyed replicas. Heights in metres.
  const surfaceProfiles={
+  serramar:{spacing:224,joint:.007,rough:.16,bumps:[[640,64,.024],[1500,40,.03],[2420,48,.03],[3560,40,.04],[4620,24,.03],[4690,24,.034],[4760,24,.03],[4830,24,.034],[4900,24,.03]]},
  neon:{spacing:160,joint:.007,rough:.16,bumps:[[900,48,.018],[2350,60,.022],[3700,48,.02]]},
   indianapolis:{spacing:128,joint:.012,rough:.12,bumps:[[400,64,.035],[1568,80,.028],[2464,64,.032]]},
   daytona:{spacing:256,joint:.006,rough:.08,bumps:[[720,112,.018],[2152,128,.022],[3360,96,.016]]},
@@ -147,7 +157,7 @@ function pathPoint(d){d=((d%TOTAL)+TOTAL)%TOTAL;let lo=0,hi=pathPts.length-1;whi
   portazur:{spacing:160,joint:.01,rough:.25,bumps:[[864,32,.025],[1600,40,.03],[2584,40,.024],[3240,32,.028]]}
  };
  function surfaceProfile(){return surfaceProfiles[trackId];}
- function surfaceWidth(d){return definitions[trackId].urban?boundary(d):18;}
+ function surfaceWidth(d){const def=definitions[trackId];return def.urban||def.half?boundary(d):18;}
  function surfaceHeight(d,lateral=0){
   const profile=surfaceProfile(),width=surfaceWidth(d);
   if(!profile||lateral<=-width||lateral>=width)return 0;
@@ -171,19 +181,22 @@ function pathPoint(d){d=((d%TOTAL)+TOTAL)%TOTAL;let lo=0,hi=pathPts.length-1;whi
    joint:Math.floor(raw/TOTAL)*Math.ceil(TOTAL/profile.spacing)+Math.floor(wrapped/profile.spacing),
    jointVolume:profile.joint/.012,roughness:Math.abs(lateral)>width-4?.65:profile.rough};
  }
- // Authored Port Azur hill: level pits/harbour, smooth climb and descent.
+ // Authored hills: smooth ramps between [raw metres, height] knots; flat outside them (pits stay level).
  function elevation(d){
-  if(trackId!=='portazur')return 0;
+  const k=definitions[trackId].hill;if(!k)return 0;
   d=((d%TOTAL)+TOTAL)%TOTAL;
-  if(d<760||d>=1920)return 0;
-  const t=d<=1280?(d-760)/520:(1920-d)/640;
-  return 36*(1-Math.cos(Math.PI*t))*.5;
+  for(let i=0;i<k.length-1;i++){const [a,ha]=k[i],[b,hb]=k[i+1];if(d>=a&&d<b)return ha+(hb-ha)*(1-Math.cos(Math.PI*(d-a)/(b-a)))*.5;}
+  return 0;
  }
  function grade(d){return (elevation(d+2)-elevation(d-2))/4;}
  function slopeAcceleration(d){const g=grade(d+startLine());return -9.81*g/Math.sqrt(1+g*g)*3.6;}
  function trackPoint(d,lateral=0){d=((d%TOTAL)+TOTAL)%TOTAL;const p=pathPts.length?pathPoint(d):basePoint(rawDistance(d)),a=trackBank(d);let height=0,slope=0;if(definitions[trackId].banked){const rise=Math.tan(a);if(lateral>-18){height=(lateral+23)*rise;slope=a;}else if(lateral>-20){height=(lateral+20)*2.5*rise;slope=Math.atan(2.5*rise);}}return [p[0]+p[4]*lateral,height+elevation(d)+surfaceHeight(d,lateral),p[2]-p[3]*lateral,p[3],p[4],slope,grade(d)];}
  // Main straight retains close barriers and pit infrastructure; the rest has real runoff.
- function boundary(d){if(trackId==='neon')return 18;if(definitions[trackId].kind!=='road')return 18;d=((d%TOTAL)+TOTAL)%TOTAL;const t=Math.max(0,Math.min(1,(d-720)/100,(TOTAL-d)/100));return 18+(definitions[trackId].urban?-8:14)*t*t*(3-2*t);}
+ function boundary(d){if(trackId==='neon')return 18;const def=definitions[trackId];
+  // Narrow tracks keep the full width around the pits and the grid.
+  if(def.half){d=((d%TOTAL)+TOTAL)%TOTAL;let w=def.half;for(const [a,b,h] of def.narrows||[]){const out=Math.max(0,a-d,d-b);w=Math.min(w,h+(def.half-h)*Math.min(1,out/40));}
+   const k=Math.max(0,Math.min(1,(d-720)/100,(TOTAL-150-d)/100));return 18+(w-18)*k*k*(3-2*k);}
+  if(definitions[trackId].kind!=='road')return 18;d=((d%TOTAL)+TOTAL)%TOTAL;const t=Math.max(0,Math.min(1,(d-720)/100,(TOTAL-d)/100));return 18+(definitions[trackId].urban?-8:14)*t*t*(3-2*t);}
  function startLine(){return definitions[trackId].start;}
  function point(d,lateral=0){return trackPoint(d+startLine(),lateral);}
  function bank(d){return trackBank(d+startLine());}

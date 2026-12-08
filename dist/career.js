@@ -16,7 +16,7 @@ function p2pBudget(laps){return Math.min(120,25+8*laps);}
 // Car setup: wing trades straight-line speed for cornering grip; gearing trades acceleration for top speed.
 const CarSetup={
  gears:{short:{accel:1.12,top:-8,label:'curta'},medium:{accel:1,top:0,label:'média'},long:{accel:.9,top:8,label:'longa'}},
- advice:{portazur:[9,'short'],valeverde:[8,'short'],indianapolis:[5,'medium'],daytona:[2,'long'],milwaukee:[8,'short'],pocono:[5,'medium'],talladega:[1,'long'],bristol:[9,'short'],phoenix:[7,'short'],darlington:[6,'medium'],gateway:[7,'short'],michigan:[2,'long']},
+ advice:{serramar:[7,'short'],portazur:[9,'short'],valeverde:[8,'short'],indianapolis:[5,'medium'],daytona:[2,'long'],milwaukee:[8,'short'],pocono:[5,'medium'],talladega:[1,'long'],bristol:[9,'short'],phoenix:[7,'short'],darlington:[6,'medium'],gateway:[7,'short'],michigan:[2,'long']},
  read(wing,gear){const w=Math.max(1,Math.min(9,Math.round(Number(wing)||5))),g=this.gears[gear]?gear:'medium',k=(w-5)/4;
   return {wing:w,gear:g,aero:1+k*.55,top:-10*k+this.gears[g].top,accel:this.gears[g].accel};}
 };

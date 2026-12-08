@@ -115,7 +115,7 @@ const TrackArt={
   return `<svg class="track-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="#020611" stroke-opacity=".55" stroke-width="${sw+5}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2c4564" stroke-width="${sw+2}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${mini?'#c9d6e6':'#e6edf6'}" stroke-width="${sw-1.6}" stroke-linejoin="round"/>${extra}</svg>`;
  },
  facts(id){const t=TRACKS[id];if(!t)return [];const kind=t.urban?'Urbano':t.kind==='road'?'Misto':id==='daytona'?'Trioval':id==='pocono'?'Triângulo':'Oval';
-  return [kind,(t.length/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km',id==='neon'?'Strip iluminada':t.urban?'Subida e túnel':t.kind==='road'?'Curvas dos dois lados':t.banked?'Curvas inclinadas':'Curvas planas',(t.grid||33)+' carros'];}
+  return [kind,(t.length/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km',id==='neon'?'Strip iluminada':id==='serramar'?'Serra e praia · BÔNUS':t.urban?'Subida e túnel':t.kind==='road'?'Curvas dos dois lados':t.banked?'Curvas inclinadas':'Curvas planas',(t.grid||33)+' carros'];}
 };
 function buildTrackPicker(){
  const field=document.querySelector('#setup [data-field=track]'),sel=$('track-choice');if(!field||$('track-hero'))return;

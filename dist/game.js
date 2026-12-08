@@ -543,7 +543,7 @@ function planTraffic(dt){
  if(!c.trafficTimer){if(!neutralized()&&!c.laneHold&&!c.pitPlanned){const preferred=TRACKS[selectedTrack].kind==='road'?roadRacingLine(c.d,c.baseX||0):Math.max(-.78,Math.min(.78,(c.baseX||0)+Math.sin(c.d/LENGTH*Math.PI*2+(c.phase||0))*.17+Math.sin(elapsed*.23+(c.phase||0))*.035));if(clearPath(self,preferred))target=preferred;}c.trafficTimer=difficulty==='superhard'?.08:.12+(1-(c.aggression??.5))*.12;
  if(attackStage==='ready'&&plan.attack&&!neutralized()&&!c.pitPlanned&&leader&&gap<(45+(c.aggression??.5)*40)&&c.v+12*aero.draft>leader.speed+(difficulty==='superhard'?1:4)&&!c.laneHold){
  const bias=Math.sin(c.phase||0)*.10;
- const limit=TRACKS[selectedTrack].urban?Math.min(.78,(Math.min(OvalTracks.boundary(trackPosition(c.d)),OvalTracks.boundary(trackPosition(c.d+60)))-2)/14):.78;
+ const limit=TRACKS[selectedTrack].urban||TRACKS[selectedTrack].half?Math.min(.78,(Math.min(OvalTracks.boundary(trackPosition(c.d)),OvalTracks.boundary(trackPosition(c.d+60)))-2)/14):.78;
  const options=[leader.x-.32,leader.x+.32,-.66+bias,bias,.66+bias].filter(lane=>Math.abs(lane)<=limit&&Math.abs(lane-c.x)>.25&&clearPath(self,lane));
  const room=lane=>{let front=110;for(const o of traffic){if(o===self)continue;const g=trafficGap(c.d,o.d);if(g>0&&Math.abs(lane-o.x)<.25)front=Math.min(front,g);}return front;};
  const turn=Math.sign(Oval3D.curvature(c.d+45));const score=lane=>room(lane)-Math.abs(lane-c.x)*12-turn*lane*style.outside;
@@ -565,7 +565,7 @@ function planTraffic(dt){
  }
  if(c.pitPlanned){const approach=(pitLayout().entry-trackPosition(c.d)+LENGTH)%LENGTH;if(approach<500||pitAccessOpen(c.d)){const lane=-Math.min(.68,(OvalTracks.boundary(trackPosition(c.d))-2)/14);if(clearPath(self,lane))target=lane;c.raceIntent='pit';}}
  if(typeof rules!=='undefined'&&rules.doubleFile&&!c.pitPlanned){const index=raceControl.order.indexOf(c);if(index>=0){const lane=index%2===0?-.32:.32;if(clearPath(self,lane))target=lane;}}
- if(TRACKS[selectedTrack].urban){const width=Math.min(OvalTracks.boundary(trackPosition(c.d)),OvalTracks.boundary(trackPosition(c.d+60))),lim=Math.min(.8,(width-2)/14);target=Math.max(-lim,Math.min(lim,target));}
+ if(TRACKS[selectedTrack].urban||TRACKS[selectedTrack].half){const width=Math.min(OvalTracks.boundary(trackPosition(c.d)),OvalTracks.boundary(trackPosition(c.d+60))),lim=Math.min(.8,(width-2)/14);target=Math.max(-lim,Math.min(lim,target));}
  const bendLoad=Math.min(1,Math.abs(Oval3D.curvature(c.d+25))*220);
  const pressure=traffic.some(o=>o!==self&&trafficGap(c.d,o.d)<-5&&trafficGap(c.d,o.d)>-32&&Math.abs(c.x-o.x)<.35);
  const error=rivalError(c,dt,pressure,bendLoad,t=>Math.abs(t)<Math.min(.78,(Math.min(OvalTracks.boundary(trackPosition(c.d)),OvalTracks.boundary(trackPosition(c.d+60)))-2)/14)&&clearPath(self,t));
@@ -645,7 +645,7 @@ function updateStep(dt){
   c.axles??=newAxleTires();stepTireDirt(c.axles,dt,c.speed,c.d,c.x,c.motion.yaw);const aiBrake=c.trafficSpeed<c.speed-3?1:0;stepAxleTires(c.axles,dt,c.speed,.9+c.aggression*.25,aiBrake,aiBrake?0:1,c.motion.yaw);c.tires=axleAverage(c.axles,'condition');
   if(c.motion.time){const recovery=rivalRecoveryControls(c.motion,dt);advanceSpin(c.motion,dt,recovery.steer,recovery.brake,recovery.throttle);const traction=recoveryTraction(c.motion),wanted=c.fuel>0&&!c.disabled?(c.trafficSpeed??c.v):0;c.speed=Math.max(0,c.speed+Math.max(-125*dt,Math.min(22*traction*recovery.throttle*dt,wanted-c.speed))-(recoveryDrag(c.motion)+(recovery.brake?85:0))*dt);c.x=Math.max(-.94,Math.min(.94,c.x+(c.motion.slip+Math.sin(c.motion.yaw)*c.speed/3.6/14*.24)*dt));}
   else{const wanted=c.fuel>0&&!c.disabled?(c.trafficSpeed??c.v):0;c.speed+=Math.max(-125*dt,Math.min((difficulty==='superhard'?30:22)*(c.axles?.rear?.condition!=null ? .85+.15*axleGrip(c.axles.rear):1)*dt,wanted-c.speed));const move=(c.trafficTarget??c.x)-c.x,limit=.22+(c.aggression??.5)*.12;c.lateralV=((c.lateralV||0)+(Math.max(-limit,Math.min(limit,move*2.2))-(c.lateralV||0))*(1-Math.exp(-dt*4)));c.x+=c.lateralV*dt;}
-  const aiWall=TRACKS[selectedTrack].urban?Math.min(.94,(OvalTracks.boundary(trackPosition(c.d))-1.5)/14):.94;c.x=Math.max(-aiWall,Math.min(aiWall,c.x));
+  const aiWall=TRACKS[selectedTrack].urban||TRACKS[selectedTrack].half?Math.min(.94,(OvalTracks.boundary(trackPosition(c.d))-1.5)/14):.94;c.x=Math.max(-aiWall,Math.min(aiWall,c.x));
   c.speed=Math.max(0,c.speed+OvalTracks.slopeAcceleration(c.d)*dt);if(redFlag)c.speed=0;c.d+=c.speed/3.6*dt*(c.motion.time?.4+.6*Math.abs(Math.cos(c.motion.yaw)):1);
   // An occupied or missed gate means another lap, never stopping across the entry.
   // Cars past the checkered flag keep circulating without running dry and blocking finishers.

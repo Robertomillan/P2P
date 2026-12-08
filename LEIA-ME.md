@@ -1,8 +1,8 @@
-# Push to Pass — base v126
+# Push to Pass — base v127
 
 Jogo de corrida de monopostos retrô em WebGL (JavaScript puro, sem build), empacotável como PWA e como app Android (Capacitor). Nome visível: **Push to Pass**. Nomes "Oval 90" / "Indy Retro Racing" ficam só em partes históricas (pastas, `appId`, chaves de `localStorage`).
 
-Esta pasta é a **base v126**: o backup v116 (26/11/2026) + os arquivos da v121 publicada no site (`docs/v117-v121.md`) + a correção da Neon Strip (`docs/v122-neon-setup.md`). O backup original está intacto em `../extraido/`.
+Esta pasta é a **base v127**: o backup v116 (26/11/2026) + os arquivos da v121 publicada no site (`docs/v117-v121.md`) + a correção da Neon Strip (`docs/v122-neon-setup.md`). O backup original está intacto em `../extraido/`.
 
 - Site: https://oval-90-roberto.millan0000001.chatgpt.site (hospedagem `appgprj_6a9e0dbba3208191a851782d4cf590a6`, ver `.openai/hosting.json`)
 - Dossiê da passagem v116: `docs/CONTINUIDADE-v116.md` (ou `.html`). Regras e decisões do proprietário estão na seção 5.
@@ -25,7 +25,7 @@ Abra http://localhost:8080 (não abra o `index.html` com duplo clique). O servic
 | `tools/check_versions.py` | Confere o número de versão em todos os lugares |
 | `android/`, `capacitor.config.json` | Projeto Capacitor 8.5.2, `appId com.oval90.game` |
 
-Mapa dos arquivos de `dist/`: `tracks.js` (catálogo, 13 pistas, cenário), `neon-strip.js` (Las Vegas), `engine3d.js` + `shaders.js` (WebGL), `reference-car.js` (carro R01), `game.js` (laço da corrida), `racecraft.js`/`rules.js`/`dynamics.js`/`pit-service.js` (corrida, regras, física, box), `controls.js`, `menu.js`, `clean-hud.js`, `ceremony.js`/`podio.html`, `pilot*.js`/`career.js` (progresso local), `sw.js`/`manifest.webmanifest` (PWA).
+Mapa dos arquivos de `dist/`: `tracks.js` (catálogo, 14 pistas, cenário), `neon-strip.js` (Las Vegas), `serra-mar.js` (pista bônus), `engine3d.js` + `shaders.js` (WebGL), `reference-car.js` (carro R01), `game.js` (laço da corrida), `racecraft.js`/`rules.js`/`dynamics.js`/`pit-service.js` (corrida, regras, física, box), `controls.js`, `menu.js`, `clean-hud.js`, `ceremony.js`/`podio.html`, `pilot*.js`/`career.js` (progresso local), `sw.js`/`manifest.webmanifest` (PWA).
 
 ## Versões: onde o número aparece
 
@@ -55,7 +55,7 @@ node tests/tracks.cjs   # rode de dentro desta pasta: os testes usam caminhos re
 node tests/neon115.cjs
 ```
 
-Dos 54 testes `.cjs`, **24 passam**: attack97, collision84, contact78, contact79, duel96, elevation92, feedback81, free-drive, gaps, haptic, kerbs, lighting91, line98, neon115, pace90, pilot, pit83, restart75, riviera93, setup-advice, suspension, tires86, tracks, visible-spins. Os outros 30 já falhavam na v116 e na v121, são testes de versões antigas (ex.: `RIVALS is not defined`) e ainda não foram revisados: tratar como dívida, não como regressão.
+Dos 55 testes `.cjs`, **25 passam**: attack97, collision84, contact78, contact79, duel96, elevation92, feedback81, free-drive, gaps, haptic, kerbs, lighting91, line98, neon115, pace90, pilot, pit83, restart75, riviera93, serra-mar, setup-advice, suspension, tires86, tracks, visible-spins. Os outros 30 já falhavam na v116 e na v121, são testes de versões antigas (ex.: `RIVALS is not defined`) e ainda não foram revisados: tratar como dívida, não como regressão.
 
 ## Android
 
