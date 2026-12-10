@@ -141,10 +141,10 @@ function decorateCalendar(){for(const [i,li] of [...document.querySelectorAll('#
 
 /* ---------- Title sequence ---------- */
 const Intro={active:false,queue:[],onDone(f){this.active?this.queue.push(f):f();}};
-function startIntro(){const el=$('intro');Intro.active=true;el.hidden=false;document.body.classList.add('intro-on');el.classList.remove('play','ready','leaving');void el.offsetWidth;el.classList.add('play');setTimeout(()=>{if(Intro.active)el.classList.add('ready');},3300);}
+function startIntro(){const el=$('intro');Intro.active=true;el.hidden=false;document.body.classList.add('intro-on');el.classList.remove('play','ready','leaving','film');const film=typeof beginIntroFilm==='function'&&beginIntroFilm();if(film)el.classList.add('film');document.body.classList.toggle('intro-film',!!film);void el.offsetWidth;el.classList.add('play');setTimeout(()=>{if(Intro.active)el.classList.add('ready');},film?9000:3300);}
 function skipIntro(){
- if(!Intro.active)return;Intro.active=false;const el=$('intro');el.classList.add('leaving');menuBlip('start');
- setTimeout(()=>{el.hidden=true;el.classList.remove('leaving','play','ready');document.body.classList.remove('intro-on');},480);
+ if(!Intro.active)return;Intro.active=false;if(typeof endIntroFilm==='function')endIntroFilm();const el=$('intro');el.classList.add('leaving');menuBlip('start');
+ setTimeout(()=>{el.hidden=true;el.classList.remove('leaving','play','ready');document.body.classList.remove('intro-on','intro-film');},480);
  for(const f of Intro.queue.splice(0))f();
  if(!$('pilot-dialog').open)document.querySelector('#home-menu .home-item')?.focus({preventScroll:true});
 }

@@ -73,6 +73,7 @@ function graphicsUnavailable(error){
 }
 function render(){fitViewport();if(engineFailed)return;
  if(!racingEngine){try{racingEngine=Oval3D.create($('world'));if(!racingEngine)throw Error('WebGL indisponível');}catch(error){graphicsUnavailable(error);return;}}
+ if(typeof introFilm!=="undefined"&&introFilm){try{if(drawIntroFilm())return;}catch(e){console.warn("Abertura",e);endIntroFilm();}}
  if(typeof finishFilm!=="undefined"&&finishFilm){try{if(drawFinishFilm())return;}catch(e){console.warn("Cerimônia",e);endFinishFilm();}}
  try{racingEngine.render(distance,x,speed,steer,state==='ready'?'chase':camera,cars,playerColor,playerMotion.yaw,elapsed,pitPhase==='service'?(typeof pitAnimationTime==='function'?pitAnimationTime():Math.max(0,PIT_SECONDS-pitTimer)):-1,playerDamage,bodyDebris,racecraftExtras());}catch(error){graphicsUnavailable(error);return;}ctx.clearRect(0,0,viewport.width,viewport.height);
  if(camera==='cockpit'&&pitPhase!=='service'&&state!=='ready'){ctx.save();const scale=Math.min(viewport.width/W,viewport.height/430);const lift=viewport.height>viewport.width?Math.min(150,viewport.height*.17):0;ctx.translate((viewport.width-W*scale)/2,viewport.height-H*scale-lift);ctx.scale(scale,scale);cockpit();ctx.restore();cockpitMirrors();}

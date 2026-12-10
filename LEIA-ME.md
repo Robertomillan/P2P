@@ -1,8 +1,8 @@
-# Push to Pass — base v130
+# Push to Pass — base v131
 
 Jogo de corrida de monopostos retrô em WebGL (JavaScript puro, sem build), empacotável como PWA e como app Android (Capacitor). Nome visível: **Push to Pass**. Nomes "Oval 90" / "Indy Retro Racing" ficam só em partes históricas (pastas, `appId`, chaves de `localStorage`).
 
-Esta pasta é a **base v130**: o backup v116 (26/11/2026) + os arquivos da v121 publicada no site (`docs/v117-v121.md`) + a correção da Neon Strip (`docs/v122-neon-setup.md`). O backup original está intacto em `../extraido/`.
+Esta pasta é a **base v131**: o backup v116 (26/11/2026) + os arquivos da v121 publicada no site (`docs/v117-v121.md`) + a correção da Neon Strip (`docs/v122-neon-setup.md`). O backup original está intacto em `../extraido/`.
 
 - Site: https://oval-90-roberto.millan0000001.chatgpt.site (hospedagem `appgprj_6a9e0dbba3208191a851782d4cf590a6`, ver `.openai/hosting.json`)
 - Dossiê da passagem v116: `docs/CONTINUIDADE-v116.md` (ou `.html`). Regras e decisões do proprietário estão na seção 5.
@@ -29,7 +29,7 @@ Mapa dos arquivos de `dist/`: `tracks.js` (catálogo, 14 pistas, cenário), `neo
 
 ## Versões: onde o número aparece
 
-A versão do jogo é um inteiro N (hoje **130**). Deve ser igual em:
+A versão do jogo é um inteiro N (hoje **131**). Deve ser igual em:
 
 1. `dist/index.html`: `intro-version` (vN) e o rótulo "VERSÃO N" no rodapé do menu
 2. `dist/sw.js`: nome do cache `push-to-pass-vN…`
@@ -55,7 +55,7 @@ node tests/tracks.cjs   # rode de dentro desta pasta: os testes usam caminhos re
 node tests/neon115.cjs
 ```
 
-Dos 58 testes `.cjs`, **28 passam**: attack97, ceremony-win, collision84, contact78, contact79, duel96, elevation92, feedback81, free-drive, gaps, haptic, kerbs, lighting91, line98, neon115, offline-files, pace90, pilot, pit83, restart75, riviera93, serra-mar, setup-advice, speed-feel, suspension, tires86, tracks, visible-spins. Os outros 30 já falhavam na v116 e na v121, são testes de versões antigas (ex.: `RIVALS is not defined`) e ainda não foram revisados: tratar como dívida, não como regressão.
+Dos 59 testes `.cjs`, **29 passam**: attack97, ceremony-win, collision84, contact78, contact79, duel96, elevation92, feedback81, free-drive, gaps, haptic, intro-film, kerbs, lighting91, line98, neon115, offline-files, pace90, pilot, pit83, restart75, riviera93, serra-mar, setup-advice, speed-feel, suspension, tires86, tracks, visible-spins. Os outros 30 já falhavam na v116 e na v121, são testes de versões antigas (ex.: `RIVALS is not defined`) e ainda não foram revisados: tratar como dívida, não como regressão.
 
 ## Android
 

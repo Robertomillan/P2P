@@ -49,3 +49,35 @@ function drawFinishFilm(){
  racingEngine.render(phase===2?f.stand+85:d,f.lane,phase===2?0:f.v*3.6*Math.exp(-t/3),0,'chase',list,playerColor,0,elapsed+t,-1,playerDamage,[],{quality:gfxQuality(),view,cheer:phase===1?t-2:-1,playerLivery:playerLivery(),blur:0,shake:0});
  ctx.clearRect(0,0,viewport.width,viewport.height);return true;
 }
+
+/* ---------- Opening film (v131): a scripted overtake and the chequered flag on the real track, behind the title ---------- */
+let introFilm=null;
+const INTRO_AT=1.2,INTRO_LEN=7.2,INTRO_CROSS=5.4; // seconds: starts as the studio mark fades; the winner crosses the line at INTRO_CROSS
+// Pure script: where the cars are at film time t on a track of length L (distance 0 = the line). The player passes the leader at t=4.5 and wins by 3.6 m.
+function introScene(t,L){
+ const sm=(u,a,b)=>{const s=Math.min(1,Math.max(0,(u-a)/(b-a)));return s*s*(3-2*s);},P=L+74*(t-INTRO_CROSS);
+ const car=(d,x,v)=>({d,x,speed:v*3.6}),lane=u=>.05-.3*sm(u,2.2,3.4)+.25*sm(u,4.8,5.8);
+ return {player:{...car(P,lane(t),74),steer:(lane(t+.05)-lane(t))/.05*2},rivals:[car(P+18-4*t,.05,70),car(P-26,.3,72),car(P-44,-.3,72)]};
+}
+function beginIntroFilm(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||state!=='ready'||typeof RIVALS==='undefined')return false;
+ // shortcut: own rival objects (same fields as reset() in game.js), so it works before the first grid exists; keep both in step.
+ introFilm={start:performance.now(),cars:[0,5,9].map((n,i)=>{const r=RIVALS[n];return {id:100+i,livery:{number:r.number,accent:r.accent,helmet:r.helmet,base:r.base,sponsor:i},bodyDamage:freshDamage(),tires:100,color:r.base,boostUntil:0,pitPhase:'',phase:i*1.73,motion:{time:0,duration:0,yaw:0,slip:0,turn:1}};})};
+ return true;
+}
+function endIntroFilm(){introFilm=null;}
+function drawIntroFilm(){
+ const f=introFilm;if(!f)return false;
+ const t=(performance.now()-f.start)/1000-INTRO_AT;
+ if(t<0)return false; // still behind the studio mark: the normal menu scene
+ if(t>=INTRO_LEN||state!=='ready'){introFilm=null;return false;}
+ const L=LENGTH,S=introScene(t,L),at=(s,l,h)=>{const p=OvalTracks.point(s,l);return [p[0],p[1]+h,p[2]];};
+ // Long lens that zooms out as the cars come at it, so they stay the same size on screen.
+ const tele=(eye,aim)=>({eye,aim,fov:Math.max(9,Math.min(55,2*Math.atan(6/Math.hypot(aim[0]-eye[0],aim[1]-eye[1],aim[2]-eye[2]))*57.3))});
+ let view=null;
+ if(t<2.4)view=tele(at(introScene(2.4,L).player.d+20,9,1.1),at(S.player.d+8,0,.7));
+ else if(t>=4.9)view=tele(at(L+40,13,2.2),at(S.player.d,S.player.x*14,.6));
+ const list=f.cars.map((c,i)=>({...c,d:S.rivals[i].d,x:S.rivals[i].x,speed:S.rivals[i].speed}));
+ racingEngine.render(S.player.d,S.player.x,S.player.speed,S.player.steer,'chase',list,playerColor,0,t,-1,playerDamage,[],{quality:gfxQuality(),view,playerLivery:playerLivery(),blur:view?0:Oval3D.speedFeel(S.player.speed).blur,shake:0});
+ ctx.clearRect(0,0,viewport.width,viewport.height);return true;
+}
